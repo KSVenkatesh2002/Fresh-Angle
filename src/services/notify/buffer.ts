@@ -32,8 +32,8 @@ export interface BufferPostResult {
 
 interface BufferChannel {
   id: string;
+  name?: string | null;
   service?: string | null;
-  serviceUsername?: string | null;
 }
 
 interface BufferGraphQLResponse<T> {
@@ -235,33 +235,49 @@ export async function resolveBufferXChannelId(apiKey: string): Promise<string | 
     return cachedXChannelId;
   }
 
-  const query = `
-    query GetBufferChannels {
+  const orgQuery = `
+    query GetBufferOrganizations {
       account {
         organizations {
           id
-          channels {
-            id
-            service
-            serviceUsername
-          }
         }
       }
     }
   `;
 
-  const response = await queryBufferGraphQL<{
+  const orgResponse = await queryBufferGraphQL<{
     account?: {
       organizations?: Array<{
         id: string;
-        channels?: BufferChannel[];
       }>;
     };
-  }>(apiKey, query);
+  }>(apiKey, orgQuery);
 
-  const orgs = response.data?.account?.organizations ?? [];
+  if (orgResponse.errors?.length) {
+    throw new Error(orgResponse.errors.map((e) => e.message).filter(Boolean).join("; "));
+  }
+
+  const orgs = orgResponse.data?.account?.organizations ?? [];
+  const channelsQuery = `
+    query GetOrgChannels($input: ChannelsInput!) {
+      channels(input: $input) {
+        id
+        name
+        service
+      }
+    }
+  `;
+
   for (const org of orgs) {
-    const xChannel = (org.channels ?? []).find((ch) => {
+    const channelsResponse = await queryBufferGraphQL<{
+      channels?: BufferChannel[];
+    }>(apiKey, channelsQuery, { input: { organizationId: org.id } });
+
+    if (channelsResponse.errors?.length) {
+      throw new Error(channelsResponse.errors.map((e) => e.message).filter(Boolean).join("; "));
+    }
+
+    const xChannel = (channelsResponse.data?.channels ?? []).find((ch) => {
       const svc = (ch.service ?? "").toLowerCase();
       return svc === "twitter" || svc === "x";
     });
@@ -269,7 +285,7 @@ export async function resolveBufferXChannelId(apiKey: string): Promise<string | 
       cachedXChannelId = xChannel.id;
       cachedForApiKey = apiKey;
       console.log(
-        `✓ [Buffer] Auto-discovered X channel "${xChannel.serviceUsername || xChannel.id}" (ID: ${xChannel.id})`,
+        `✓ [Buffer] Auto-discovered X channel "${xChannel.name || xChannel.id}" (ID: ${xChannel.id})`,
       );
       return xChannel.id;
     }

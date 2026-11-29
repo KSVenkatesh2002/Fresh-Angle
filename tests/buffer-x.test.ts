@@ -3,6 +3,7 @@ import {
   computeXWeightedLength,
   formatXPostText,
   postArticleToX,
+  resolveBufferXChannelId,
   resetBufferChannelCache,
 } from "../src/services/notify/buffer";
 import { TimeoutError } from "../src/lib/utils/http";
@@ -330,5 +331,39 @@ describe("Phase 2: Buffer X (Twitter) Auto-Posting", () => {
     expect(res.status).toBe("posted");
     expect(res.xPostId).toBe("buf_existing");
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("auto-discovers X channel via organizations + channels(input) and caches it", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            data: { account: { organizations: [{ id: "org_1" }] } },
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            data: {
+              channels: [
+                { id: "ch_li", name: "LinkedIn", service: "linkedin" },
+                { id: "ch_tw", name: "FreshAngleTech", service: "twitter" },
+              ],
+            },
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      );
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const first = await resolveBufferXChannelId("buf_key_1");
+    const second = await resolveBufferXChannelId("buf_key_1");
+
+    expect(first).toBe("ch_tw");
+    expect(second).toBe("ch_tw");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });
