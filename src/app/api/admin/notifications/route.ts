@@ -6,6 +6,7 @@ import {
   NotificationChannelMode,
 } from "@/services/notify/settings";
 import { recordAuditLog } from "@/services/audit/logger";
+import { adminDbErrorResponse, isDatabaseUnavailableError } from "@/lib/db/errors";
 
 const modeSchema = z.enum(["loud", "silent", "disabled"]);
 
@@ -28,10 +29,7 @@ export async function GET(): Promise<NextResponse> {
     const config = await getNotificationSettings();
     return NextResponse.json({ success: true, settings: config });
   } catch (error) {
-    return NextResponse.json(
-      { error: (error as Error).message },
-      { status: 500 },
-    );
+    return adminDbErrorResponse(error);
   }
 }
 
@@ -52,6 +50,9 @@ export async function POST(req: Request): Promise<NextResponse> {
 
     return NextResponse.json({ success: true, settings: updated });
   } catch (error) {
+    if (isDatabaseUnavailableError(error)) {
+      return adminDbErrorResponse(error);
+    }
     return NextResponse.json(
       { error: (error as Error).message },
       { status: 400 },

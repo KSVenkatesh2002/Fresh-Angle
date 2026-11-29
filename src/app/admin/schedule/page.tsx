@@ -6,6 +6,8 @@ import { postSlots, topicQueue, categories, automationSettings } from "@/db/sche
 import { desc, asc, gte } from "drizzle-orm";
 import { ensureUpcomingSlots } from "@/services/scheduling/slots";
 import { ScheduleQueueManager } from "@/components/admin/ScheduleQueueManager";
+import { AdminDbUnavailableBanner } from "@/components/admin/AdminDbUnavailableBanner";
+import { formatDbUnavailableMessage } from "@/lib/db/errors";
 
 export const dynamic = "force-dynamic";
 
@@ -16,24 +18,33 @@ export const metadata: Metadata = {
 
 export default async function AdminSchedulePage(): Promise<React.JSX.Element> {
   const db = getDb();
+  let slotsList: Array<typeof postSlots.$inferSelect> = [];
+  let queueList: Array<typeof topicQueue.$inferSelect> = [];
+  let categoriesList: Array<typeof categories.$inferSelect> = [];
+  let autoSettingsList: Array<{ publishMode: "auto" | "review" }> = [];
+  let dbError: string | null = null;
 
-  await ensureUpcomingSlots().catch(() => {});
+  try {
+    await ensureUpcomingSlots().catch(() => {});
 
-  const [slotsList, queueList, categoriesList, autoSettingsList] = await Promise.all([
-    db.query.postSlots.findMany({
-      where: gte(postSlots.plannedAt, new Date(Date.now() - 48 * 3600 * 1000)),
-      orderBy: [asc(postSlots.plannedAt)],
-      limit: 50,
-    }),
-    db.query.topicQueue.findMany({
-      orderBy: [desc(topicQueue.priority), desc(topicQueue.createdAt)],
-      limit: 30,
-    }),
-    db.query.categories.findMany({
-      orderBy: [asc(categories.name)],
-    }),
-    db.select({ publishMode: automationSettings.publishMode }).from(automationSettings).limit(1),
-  ]);
+    [slotsList, queueList, categoriesList, autoSettingsList] = await Promise.all([
+      db.query.postSlots.findMany({
+        where: gte(postSlots.plannedAt, new Date(Date.now() - 48 * 3600 * 1000)),
+        orderBy: [asc(postSlots.plannedAt)],
+        limit: 50,
+      }),
+      db.query.topicQueue.findMany({
+        orderBy: [desc(topicQueue.priority), desc(topicQueue.createdAt)],
+        limit: 30,
+      }),
+      db.query.categories.findMany({
+        orderBy: [asc(categories.name)],
+      }),
+      db.select({ publishMode: automationSettings.publishMode }).from(automationSettings).limit(1),
+    ]);
+  } catch (err) {
+    dbError = formatDbUnavailableMessage(err);
+  }
 
   const autoPublishOn = autoSettingsList[0]
     ? autoSettingsList[0].publishMode === "auto"
@@ -64,6 +75,8 @@ export default async function AdminSchedulePage(): Promise<React.JSX.Element> {
           </Link>
         </div>
       </div>
+
+      {dbError && <AdminDbUnavailableBanner message={dbError} />}
 
       <ScheduleQueueManager
         slots={slotsList}

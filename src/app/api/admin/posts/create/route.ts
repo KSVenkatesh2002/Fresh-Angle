@@ -5,6 +5,7 @@ import { topicQueue } from "@/db/schema";
 import { slugify } from "@/lib/utils/slug";
 import { runDailyPipeline } from "@/services/pipeline/run";
 import { createPostWithRelations } from "@/db/queries/posts";
+import { adminDbErrorResponse } from "@/lib/db/errors";
 
 const createPostSchema = z.object({
   title: z.string().min(5),
@@ -107,9 +108,6 @@ export async function POST(req: Request): Promise<NextResponse> {
 
     return NextResponse.json({ error: "Unsupported action" }, { status: 400 });
   } catch (err) {
-    return NextResponse.json(
-      { error: (err as Error).message },
-      { status: 500 },
-    );
+    return adminDbErrorResponse(err);
   }
 }

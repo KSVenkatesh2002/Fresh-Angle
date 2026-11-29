@@ -4,6 +4,8 @@ import { getAdminPosts } from "@/db/queries/posts";
 import { Badge } from "@/components/ui/Badge";
 import { AdminPostActions } from "@/components/admin/AdminPostActions";
 import { AdminXTestButton } from "@/components/admin/AdminXTestButton";
+import { AdminDbUnavailableBanner } from "@/components/admin/AdminDbUnavailableBanner";
+import { formatDbUnavailableMessage } from "@/lib/db/errors";
 import { formatDate } from "@/lib/utils/dates";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 
@@ -12,6 +14,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminPostsPage(): Promise<React.JSX.Element> {
   let postsData: Awaited<ReturnType<typeof getAdminPosts>>["posts"] = [];
   let totalCount = 0;
+  let dbError: string | null = null;
 
   try {
     const res = await getAdminPosts({ page: 1, limit: 100 });
@@ -19,6 +22,7 @@ export default async function AdminPostsPage(): Promise<React.JSX.Element> {
     totalCount = res.total;
   } catch (err) {
     console.warn(`⚠️ [AdminPosts] DB error: ${(err as Error).message}`);
+    dbError = formatDbUnavailableMessage(err);
   }
 
   const draftCount = postsData.filter((p) => p.status === "draft").length;
@@ -53,6 +57,8 @@ export default async function AdminPostsPage(): Promise<React.JSX.Element> {
           </Link>
         </div>
       </div>
+
+      {dbError && <AdminDbUnavailableBanner message={dbError} />}
 
       <div className="border border-border rounded-xl bg-surface overflow-x-auto">
         <table className="w-full text-left text-sm border-collapse">

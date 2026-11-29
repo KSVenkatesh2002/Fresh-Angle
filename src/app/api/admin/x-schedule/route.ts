@@ -8,6 +8,7 @@ import {
   getXTelemetry,
 } from "@/services/scheduling/x-slots";
 import { recordAuditLog } from "@/services/audit/logger";
+import { adminDbErrorResponse } from "@/lib/db/errors";
 
 const xScheduleSchema = z.object({
   extraXPostsPerDay: z.number().int().min(0).max(20).optional(),
@@ -29,11 +30,15 @@ export async function GET(): Promise<NextResponse> {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const [settings, telemetry] = await Promise.all([
-    getXScheduleSettings(),
-    getXTelemetry(),
-  ]);
-  return NextResponse.json({ settings, telemetry });
+  try {
+    const [settings, telemetry] = await Promise.all([
+      getXScheduleSettings(),
+      getXTelemetry(),
+    ]);
+    return NextResponse.json({ settings, telemetry });
+  } catch (err) {
+    return adminDbErrorResponse(err);
+  }
 }
 
 export async function POST(req: Request): Promise<NextResponse> {
@@ -84,10 +89,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       telemetry,
     });
   } catch (err) {
-    return NextResponse.json(
-      { error: (err as Error).message },
-      { status: 500 },
-    );
+    return adminDbErrorResponse(err);
   }
 }
 

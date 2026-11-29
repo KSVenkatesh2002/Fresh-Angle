@@ -3,6 +3,10 @@ import type { Metadata } from "next";
 import { getOrphanPosts } from "@/db/queries/links";
 import { getPublishedPosts } from "@/db/queries/posts";
 import { SeoPanel } from "@/components/admin/SeoPanel";
+import { AdminDbUnavailableBanner } from "@/components/admin/AdminDbUnavailableBanner";
+import { formatDbUnavailableMessage } from "@/lib/db/errors";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "SEO Audit & Syndication Tools",
@@ -10,10 +14,20 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminSeoPage(): Promise<React.JSX.Element> {
-  const [orphanPosts, { total }] = await Promise.all([
-    getOrphanPosts(),
-    getPublishedPosts({ page: 1, limit: 1 }),
-  ]);
+  let orphanPosts: Awaited<ReturnType<typeof getOrphanPosts>> = [];
+  let total = 0;
+  let dbError: string | null = null;
+
+  try {
+    const [orphansRes, publishedRes] = await Promise.all([
+      getOrphanPosts(),
+      getPublishedPosts({ page: 1, limit: 1 }),
+    ]);
+    orphanPosts = orphansRes;
+    total = publishedRes.total;
+  } catch (err) {
+    dbError = formatDbUnavailableMessage(err);
+  }
 
   return (
     <div className="space-y-6">
@@ -26,6 +40,8 @@ export default async function AdminSeoPage(): Promise<React.JSX.Element> {
           crawl optimization checks.
         </p>
       </div>
+
+      {dbError && <AdminDbUnavailableBanner message={dbError} />}
 
       <SeoPanel orphanPosts={orphanPosts} totalPublished={total} />
     </div>

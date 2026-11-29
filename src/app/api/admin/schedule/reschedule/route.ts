@@ -5,6 +5,7 @@ import { postSlots } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { recordAuditLog } from "@/services/audit/logger";
 import { recordSlotEvent } from "@/services/scheduling/events";
+import { adminDbErrorResponse } from "@/lib/db/errors";
 
 const rescheduleSchema = z.object({
   slotId: z.string().uuid(),
@@ -78,8 +79,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       slot: updatedSlot,
     });
   } catch (err: unknown) {
-    const errorMsg = (err as Error).message || "Internal server error";
-    return NextResponse.json({ error: errorMsg }, { status: 500 });
+    return adminDbErrorResponse(err);
   }
 }
 

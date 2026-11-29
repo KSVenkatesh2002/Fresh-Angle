@@ -5,6 +5,8 @@ import { auditLog, slotEvents } from "@/db/schema";
 import { desc } from "drizzle-orm";
 import { ShieldCheck, CalendarClock } from "lucide-react";
 import { formatDualTime } from "@/lib/utils/time";
+import { AdminDbUnavailableBanner } from "@/components/admin/AdminDbUnavailableBanner";
+import { formatDbUnavailableMessage } from "@/lib/db/errors";
 
 export const dynamic = "force-dynamic";
 
@@ -15,16 +17,24 @@ export const metadata: Metadata = {
 
 export default async function AdminAuditPage(): Promise<React.JSX.Element> {
   const db = getDb();
-  const [logs, slotHistory] = await Promise.all([
-    db.query.auditLog.findMany({
-      orderBy: [desc(auditLog.createdAt)],
-      limit: 50,
-    }),
-    db.query.slotEvents.findMany({
-      orderBy: [desc(slotEvents.createdAt)],
-      limit: 50,
-    }),
-  ]);
+  let logs: Array<typeof auditLog.$inferSelect> = [];
+  let slotHistory: Array<typeof slotEvents.$inferSelect> = [];
+  let dbError: string | null = null;
+
+  try {
+    [logs, slotHistory] = await Promise.all([
+      db.query.auditLog.findMany({
+        orderBy: [desc(auditLog.createdAt)],
+        limit: 50,
+      }),
+      db.query.slotEvents.findMany({
+        orderBy: [desc(slotEvents.createdAt)],
+        limit: 50,
+      }),
+    ]);
+  } catch (err) {
+    dbError = formatDbUnavailableMessage(err);
+  }
 
   return (
     <div className="space-y-8">
@@ -36,6 +46,8 @@ export default async function AdminAuditPage(): Promise<React.JSX.Element> {
           Immutable trail of administrative updates, publishing decisions, and post slot transitions.
         </p>
       </div>
+
+      {dbError && <AdminDbUnavailableBanner message={dbError} />}
 
       {/* Post Slot Lifecycle Events */}
       <div className="p-6 rounded-2xl bg-surface border border-border space-y-4">

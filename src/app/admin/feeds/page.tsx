@@ -4,6 +4,10 @@ import { getDb } from "@/db/client";
 import { feeds } from "@/db/schema";
 import { asc } from "drizzle-orm";
 import { Rss, CheckCircle2, AlertTriangle, ExternalLink } from "lucide-react";
+import { AdminDbUnavailableBanner } from "@/components/admin/AdminDbUnavailableBanner";
+import { formatDbUnavailableMessage } from "@/lib/db/errors";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "RSS Feeds & Ingestion Sources",
@@ -12,10 +16,19 @@ export const metadata: Metadata = {
 
 export default async function AdminFeedsPage(): Promise<React.JSX.Element> {
   const db = getDb();
-  const allFeeds = await db.query.feeds.findMany({
-    orderBy: [asc(feeds.name)],
-    with: { category: true },
-  });
+  let allFeeds: Array<
+    typeof feeds.$inferSelect & { category: { name: string } | null }
+  > = [];
+  let dbError: string | null = null;
+
+  try {
+    allFeeds = await db.query.feeds.findMany({
+      orderBy: [asc(feeds.name)],
+      with: { category: true },
+    });
+  } catch (err) {
+    dbError = formatDbUnavailableMessage(err);
+  }
 
   return (
     <div className="space-y-6">
@@ -30,6 +43,8 @@ export default async function AdminFeedsPage(): Promise<React.JSX.Element> {
           </p>
         </div>
       </div>
+
+      {dbError && <AdminDbUnavailableBanner message={dbError} />}
 
       <div className="p-6 rounded-2xl bg-surface border border-border space-y-4">
         <h2 className="text-base font-bold text-foreground flex items-center gap-2">

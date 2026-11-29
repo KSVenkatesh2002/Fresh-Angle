@@ -4,6 +4,7 @@ import { getDb } from "@/db/client";
 import { topicQueue } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { recordAuditLog } from "@/services/audit/logger";
+import { adminDbErrorResponse } from "@/lib/db/errors";
 
 const bulkImportSchema = z.object({
   titles: z.array(z.string().min(3)).min(1),
@@ -64,9 +65,6 @@ export async function POST(req: Request): Promise<NextResponse> {
 
     return NextResponse.json({ error: "Unknown action" }, { status: 400 });
   } catch (err) {
-    return NextResponse.json(
-      { error: (err as Error).message },
-      { status: 500 },
-    );
+    return adminDbErrorResponse(err);
   }
 }

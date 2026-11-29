@@ -5,6 +5,8 @@ import { getRecentRuns } from "@/db/queries/runs";
 import { Badge } from "@/components/ui/Badge";
 import { formatDate } from "@/lib/utils/dates";
 import { AdminActions } from "./AdminActions";
+import { AdminDbUnavailableBanner } from "@/components/admin/AdminDbUnavailableBanner";
+import { formatDbUnavailableMessage } from "@/lib/db/errors";
 import {
   Activity,
   FileText,
@@ -31,6 +33,7 @@ export default async function AdminDashboardPage(): Promise<React.JSX.Element> {
   let publishedTotal = 0;
   let settingsRecord: typeof automationSettings.$inferSelect | null = null;
   let upcomingSlot: typeof postSlots.$inferSelect | null = null;
+  let dbError: string | null = null;
 
   try {
     await ensureUpcomingSlots().catch(() => {});
@@ -55,33 +58,40 @@ export default async function AdminDashboardPage(): Promise<React.JSX.Element> {
       runs = recentRunsRes.value;
     } else {
       console.warn("⚠️ [Admin] Runs query failed:", recentRunsRes.reason);
+      dbError = dbError ?? formatDbUnavailableMessage(recentRunsRes.reason);
     }
 
     if (allPostsRes.status === "fulfilled") {
       postsData = allPostsRes.value.posts;
     } else {
       console.warn("⚠️ [Admin] Posts query failed:", allPostsRes.reason);
+      dbError = dbError ?? formatDbUnavailableMessage(allPostsRes.reason);
     }
 
     if (pubPostsRes.status === "fulfilled") {
       publishedTotal = pubPostsRes.value.total;
+    } else {
+      dbError = dbError ?? formatDbUnavailableMessage(pubPostsRes.reason);
     }
 
     if (settingsRes.status === "fulfilled") {
       settingsRecord = settingsRes.value[0] ?? null;
     } else {
       console.warn("⚠️ [Admin] Settings query failed:", settingsRes.reason);
+      dbError = dbError ?? formatDbUnavailableMessage(settingsRes.reason);
     }
 
     if (nextSlotsRes.status === "fulfilled") {
       upcomingSlot = nextSlotsRes.value[0] ?? null;
     } else {
       console.warn("⚠️ [Admin] Next slots query failed:", nextSlotsRes.reason);
+      dbError = dbError ?? formatDbUnavailableMessage(nextSlotsRes.reason);
     }
   } catch (err) {
     console.warn(
       `⚠️ [Admin] Could not fetch records: ${(err as Error).message}`,
     );
+    dbError = formatDbUnavailableMessage(err);
   }
 
   const latestRun = runs[0];
@@ -105,6 +115,8 @@ export default async function AdminDashboardPage(): Promise<React.JSX.Element> {
       </div>
 
       {/* Stats Grid */}
+      {dbError && <AdminDbUnavailableBanner message={dbError} />}
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
         <div className="p-5 rounded-2xl bg-surface border border-border shadow-sm space-y-1">
           <div className="flex items-center justify-between text-foreground-muted">

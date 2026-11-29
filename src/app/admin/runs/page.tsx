@@ -3,17 +3,21 @@ import Link from "next/link";
 import { getRecentRuns } from "@/db/queries/runs";
 import { Container } from "@/components/layout/Container";
 import { Badge } from "@/components/ui/Badge";
+import { AdminDbUnavailableBanner } from "@/components/admin/AdminDbUnavailableBanner";
+import { formatDbUnavailableMessage } from "@/lib/db/errors";
 import { ArrowLeft, CheckCircle2, XCircle } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminRunsPage(): Promise<React.JSX.Element> {
   let runs: Awaited<ReturnType<typeof getRecentRuns>> = [];
+  let dbError: string | null = null;
 
   try {
     runs = await getRecentRuns(30);
   } catch (err) {
     console.warn(`⚠️ [AdminRuns] DB error: ${(err as Error).message}`);
+    dbError = formatDbUnavailableMessage(err);
   }
 
   return (
@@ -35,6 +39,7 @@ export default async function AdminRunsPage(): Promise<React.JSX.Element> {
         </div>
 
         <div className="space-y-6">
+          {dbError && <AdminDbUnavailableBanner message={dbError} />}
           {runs.length === 0 ? (
             <div className="p-8 text-center rounded-2xl border border-dashed border-border bg-surface text-foreground-muted">
               No pipeline run telemetry records found in the database.

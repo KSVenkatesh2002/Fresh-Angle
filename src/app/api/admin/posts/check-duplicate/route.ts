@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { checkDuplicateCandidate } from "@/services/research/dedupe";
+import { adminDbErrorResponse } from "@/lib/db/errors";
 
 export async function POST(req: Request): Promise<NextResponse> {
   try {
@@ -13,9 +14,6 @@ export async function POST(req: Request): Promise<NextResponse> {
     const dedupeResult = await checkDuplicateCandidate(title);
     return NextResponse.json(dedupeResult);
   } catch (err) {
-    return NextResponse.json({
-      isDuplicate: false,
-      error: (err as Error).message,
-    });
+    return adminDbErrorResponse(err);
   }
 }

@@ -7,6 +7,7 @@ import { runDailyPipeline } from "@/services/pipeline/run";
 import { syncPostSlotsForDate } from "@/services/scheduling/slots";
 import { recordAuditLog } from "@/services/audit/logger";
 import { isAuthenticated } from "@/lib/auth/session";
+import { adminDbErrorResponse } from "@/lib/db/errors";
 
 const updateSettingsSchema = z.object({
   enabled: z.boolean().optional(),
@@ -159,9 +160,6 @@ export async function POST(req: Request): Promise<NextResponse> {
     return NextResponse.json({ success: true });
   } catch (err) {
     console.error("Failed to update automation settings:", err);
-    return NextResponse.json(
-      { error: (err as Error).message },
-      { status: 500 },
-    );
+    return adminDbErrorResponse(err);
   }
 }

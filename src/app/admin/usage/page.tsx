@@ -11,6 +11,8 @@ import {
   checkDatabaseStorageAlerts,
 } from "@/services/maintenance/database";
 import { getXTelemetry } from "@/services/scheduling/x-slots";
+import { AdminDbUnavailableBanner } from "@/components/admin/AdminDbUnavailableBanner";
+import { formatDbUnavailableMessage } from "@/lib/db/errors";
 import {
   BarChart3,
   AlertCircle,
@@ -31,31 +33,46 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminUsagePage(): Promise<React.JSX.Element> {
-  const [todayUsage, monthlyUsage, limits, cloudinaryStats, dbStats, xTelemetry] = await Promise.all([
+  let dbError: string | null = null;
+  let todayUsage: Awaited<ReturnType<typeof getTodayUsageStats>> = [];
+  let monthlyUsage: Awaited<ReturnType<typeof getMonthlyUsageAggregates>> = [];
+  let limits: Awaited<ReturnType<typeof getAllUsageLimits>> = [];
+  let cloudinaryStats: Awaited<ReturnType<ReturnType<typeof getImageStorage>["usage"]>> | null = null;
+  let dbStats: Awaited<ReturnType<typeof getDatabaseStorageStats>> | null = null;
+  let xTelemetry: Awaited<ReturnType<typeof getXTelemetry>> | null = null;
+
+  const results = await Promise.allSettled([
     getTodayUsageStats(),
     getMonthlyUsageAggregates(),
     getAllUsageLimits(),
+    getImageStorage().usage(),
     (async () => {
-      try {
-        return await getImageStorage().usage();
-      } catch (err) {
-        console.warn("Could not fetch Cloudinary usage:", err);
-        return null;
-      }
+      const stats = await getDatabaseStorageStats();
+      await checkDatabaseStorageAlerts(stats).catch(() => {});
+      return stats;
     })(),
-    (async () => {
-      try {
-        const stats = await getDatabaseStorageStats();
-        // Check for 70% and 90% quota thresholds
-        await checkDatabaseStorageAlerts(stats);
-        return stats;
-      } catch (err) {
-        console.warn("Could not fetch database stats:", err);
-        return null;
-      }
-    })(),
-    getXTelemetry().catch(() => null),
+    getXTelemetry(),
   ]);
+
+  if (results[0].status === "fulfilled") todayUsage = results[0].value;
+  else dbError = dbError ?? formatDbUnavailableMessage(results[0].reason);
+
+  if (results[1].status === "fulfilled") monthlyUsage = results[1].value;
+  else dbError = dbError ?? formatDbUnavailableMessage(results[1].reason);
+
+  if (results[2].status === "fulfilled") limits = results[2].value;
+  else dbError = dbError ?? formatDbUnavailableMessage(results[2].reason);
+
+  if (results[3].status === "fulfilled") cloudinaryStats = results[3].value;
+  else console.warn("Could not fetch Cloudinary usage:", results[3].reason);
+
+  if (results[4].status === "fulfilled") dbStats = results[4].value;
+  else {
+    console.warn("Could not fetch database stats:", results[4].reason);
+    dbError = dbError ?? formatDbUnavailableMessage(results[4].reason);
+  }
+
+  if (results[5].status === "fulfilled") xTelemetry = results[5].value;
 
   const bufferMonthRow = monthlyUsage.find(
     (u) => u.provider === "buffer" && u.kind === "social",
@@ -86,6 +103,8 @@ export default async function AdminUsagePage(): Promise<React.JSX.Element> {
       </div>
 
       {/* Free Tier Notice */}
+      {dbError && <AdminDbUnavailableBanner message={dbError} />}
+
       <div className="p-4 rounded-xl bg-surface border border-border flex items-start gap-3 text-xs text-foreground-muted">
         <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
         <div className="space-y-1">

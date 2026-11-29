@@ -4,6 +4,10 @@ import { getDb } from "@/db/client";
 import { categories } from "@/db/schema";
 import { asc } from "drizzle-orm";
 import { PostCreator } from "@/components/admin/PostCreator";
+import { AdminDbUnavailableBanner } from "@/components/admin/AdminDbUnavailableBanner";
+import { formatDbUnavailableMessage } from "@/lib/db/errors";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Create & Schedule Dispatch",
@@ -12,9 +16,16 @@ export const metadata: Metadata = {
 
 export default async function AdminNewPostPage(): Promise<React.JSX.Element> {
   const db = getDb();
-  const categoriesList = await db.query.categories.findMany({
-    orderBy: [asc(categories.name)],
-  });
+  let categoriesList: Array<typeof categories.$inferSelect> = [];
+  let dbError: string | null = null;
+
+  try {
+    categoriesList = await db.query.categories.findMany({
+      orderBy: [asc(categories.name)],
+    });
+  } catch (err) {
+    dbError = formatDbUnavailableMessage(err);
+  }
 
   return (
     <div className="space-y-6">
@@ -27,6 +38,8 @@ export default async function AdminNewPostPage(): Promise<React.JSX.Element> {
           drafts, or schedule future publications.
         </p>
       </div>
+
+      {dbError && <AdminDbUnavailableBanner message={dbError} />}
 
       <PostCreator categories={categoriesList} />
     </div>

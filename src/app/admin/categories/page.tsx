@@ -4,6 +4,10 @@ import { getCategoriesWithCounts } from "@/db/queries/categories";
 import { getTagsWithCounts } from "@/db/queries/tags";
 import { FolderGit2, Hash, ExternalLink } from "lucide-react";
 import Link from "next/link";
+import { AdminDbUnavailableBanner } from "@/components/admin/AdminDbUnavailableBanner";
+import { formatDbUnavailableMessage } from "@/lib/db/errors";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Categories & Tags Taxonomy",
@@ -11,10 +15,18 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminCategoriesPage(): Promise<React.JSX.Element> {
-  const [categoriesList, tagsList] = await Promise.all([
-    getCategoriesWithCounts(),
-    getTagsWithCounts(),
-  ]);
+  let categoriesList: Awaited<ReturnType<typeof getCategoriesWithCounts>> = [];
+  let tagsList: Awaited<ReturnType<typeof getTagsWithCounts>> = [];
+  let dbError: string | null = null;
+
+  try {
+    [categoriesList, tagsList] = await Promise.all([
+      getCategoriesWithCounts(),
+      getTagsWithCounts(),
+    ]);
+  } catch (err) {
+    dbError = formatDbUnavailableMessage(err);
+  }
 
   return (
     <div className="space-y-8">
@@ -27,6 +39,8 @@ export default async function AdminCategoriesPage(): Promise<React.JSX.Element> 
           tags.
         </p>
       </div>
+
+      {dbError && <AdminDbUnavailableBanner message={dbError} />}
 
       {/* Categories / Tracks */}
       <div className="p-6 rounded-2xl bg-surface border border-border space-y-4">

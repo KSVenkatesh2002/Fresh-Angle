@@ -4,6 +4,7 @@ import { updatePostStatus, deletePost } from "@/db/queries/posts";
 import { pingIndexNow } from "@/services/seo/indexnow";
 import { postArticleToX } from "@/services/notify/buffer";
 import { revalidatePublicSitePaths } from "@/lib/seo/revalidate";
+import { adminDbErrorResponse } from "@/lib/db/errors";
 
 export async function PATCH(
   request: NextRequest,
@@ -35,10 +36,7 @@ export async function PATCH(
     }
     return NextResponse.json({ success: true, post: updated });
   } catch (error) {
-    return NextResponse.json(
-      { error: `Update failed: ${(error as Error).message}` },
-      { status: 500 },
-    );
+    return adminDbErrorResponse(error);
   }
 }
 
@@ -60,9 +58,6 @@ export async function DELETE(
     }
     return NextResponse.json({ success: deleted });
   } catch (error) {
-    return NextResponse.json(
-      { error: `Deletion failed: ${(error as Error).message}` },
-      { status: 500 },
-    );
+    return adminDbErrorResponse(error);
   }
 }

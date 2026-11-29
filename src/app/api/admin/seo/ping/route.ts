@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getPublishedPosts } from "@/db/queries/posts";
 import { pingIndexNow } from "@/services/seo/indexnow";
+import { adminDbErrorResponse } from "@/lib/db/errors";
 
 export async function POST(): Promise<NextResponse> {
   try {
@@ -11,9 +12,6 @@ export async function POST(): Promise<NextResponse> {
     const result = await pingIndexNow(urls);
     return NextResponse.json(result);
   } catch (err) {
-    return NextResponse.json(
-      { success: false, message: (err as Error).message },
-      { status: 500 },
-    );
+    return adminDbErrorResponse(err);
   }
 }

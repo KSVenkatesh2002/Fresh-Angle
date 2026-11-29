@@ -4,6 +4,8 @@ import { getDb } from "@/db/client";
 import { contactMessages, postFeedback } from "@/db/schema";
 import { desc } from "drizzle-orm";
 import { Mail, MessageSquare, ThumbsUp, ThumbsDown } from "lucide-react";
+import { AdminDbUnavailableBanner } from "@/components/admin/AdminDbUnavailableBanner";
+import { formatDbUnavailableMessage } from "@/lib/db/errors";
 
 export const dynamic = "force-dynamic";
 
@@ -14,17 +16,27 @@ export const metadata: Metadata = {
 
 export default async function AdminMessagesPage(): Promise<React.JSX.Element> {
   const db = getDb();
-  const [messagesList, feedbackList] = await Promise.all([
-    db.query.contactMessages.findMany({
-      orderBy: [desc(contactMessages.createdAt)],
-      limit: 25,
-    }),
-    db.query.postFeedback.findMany({
-      orderBy: [desc(postFeedback.createdAt)],
-      limit: 30,
-      with: { post: true },
-    }),
-  ]);
+  let messagesList: Array<typeof contactMessages.$inferSelect> = [];
+  let feedbackList: Array<
+    typeof postFeedback.$inferSelect & { post: { slug: string; title: string } | null }
+  > = [];
+  let dbError: string | null = null;
+
+  try {
+    [messagesList, feedbackList] = await Promise.all([
+      db.query.contactMessages.findMany({
+        orderBy: [desc(contactMessages.createdAt)],
+        limit: 25,
+      }),
+      db.query.postFeedback.findMany({
+        orderBy: [desc(postFeedback.createdAt)],
+        limit: 30,
+        with: { post: true },
+      }),
+    ]);
+  } catch (err) {
+    dbError = formatDbUnavailableMessage(err);
+  }
 
   return (
     <div className="space-y-8">
@@ -37,6 +49,8 @@ export default async function AdminMessagesPage(): Promise<React.JSX.Element> {
           feedback.
         </p>
       </div>
+
+      {dbError && <AdminDbUnavailableBanner message={dbError} />}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Contact Messages */}
