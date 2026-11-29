@@ -41,7 +41,6 @@ export default function AdminLoginPage(): React.JSX.Element {
       router.refresh();
     } catch (err: unknown) {
       setError((err as Error).message);
-    } finally {
       setLoading(false);
     }
   };
@@ -77,6 +76,7 @@ export default function AdminLoginPage(): React.JSX.Element {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••••••••••"
+              disabled={loading}
               required
               autoFocus
             />
@@ -86,8 +86,9 @@ export default function AdminLoginPage(): React.JSX.Element {
               variant="primary"
               className="w-full"
               isLoading={loading}
+              disabled={loading}
             >
-              Authenticate Session
+              {loading ? "Signing in..." : "Authenticate Session"}
             </Button>
           </form>
         </div>
