@@ -308,12 +308,22 @@ interface CreatePostCallResult {
  * - NEVER retries on timeout or ambiguous responses because Buffer has no
  *   idempotency key on createPost.
  */
+function trackSocialUsage(skipUsageTracking: boolean | undefined, isError = false): void {
+  if (skipUsageTracking || process.env.DISABLE_USAGE_DB === "true") {
+    return;
+  }
+  void recordUsage({ provider: "buffer", kind: "social", ...(isError ? { isError: true } : {}) });
+}
+
 export async function sendBufferCreatePost(params: {
   apiKey: string;
   channelId: string;
   text: string;
   mode: BufferPublishMode;
   retryDelayMs?: number;
+  imageUrl?: string;
+  altText?: string;
+  skipUsageTracking?: boolean;
 }): Promise<CreatePostCallResult> {
   const mutation = `
     mutation CreateXPost($input: CreatePostInput!) {
@@ -350,13 +360,25 @@ export async function sendBufferCreatePost(params: {
               text: params.text,
               schedulingType: "automatic",
               mode: params.mode,
+              ...(params.imageUrl
+                ? {
+                    assets: [
+                      {
+                        image: {
+                          url: params.imageUrl,
+                          ...(params.altText ? { metadata: { altText: params.altText } } : {}),
+                        },
+                      },
+                    ],
+                  }
+                : {}),
             },
           },
         }),
         timeoutMs: 10000,
       });
     } catch (err: unknown) {
-      void recordUsage({ provider: "buffer", kind: "social", isError: true });
+      trackSocialUsage(params.skipUsageTracking, true);
       if (err instanceof TimeoutError || (err instanceof Error && err.name === "TimeoutError")) {
         // Timeout is ambiguous: Buffer may have processed createPost. Do NOT retry.
         return {
@@ -377,7 +399,7 @@ export async function sendBufferCreatePost(params: {
     }
 
     if (res.status === 429 || res.status >= 500) {
-      void recordUsage({ provider: "buffer", kind: "social", isError: true });
+      trackSocialUsage(params.skipUsageTracking, true);
       const errBody = await res.text().catch(() => "");
       if (attempt < MAX_TRANSIENT_RETRIES) {
         const retryAfterRaw = res.headers.get("retry-after");
@@ -406,7 +428,7 @@ export async function sendBufferCreatePost(params: {
     try {
       parsed = JSON.parse(rawText);
     } catch {
-      void recordUsage({ provider: "buffer", kind: "social", isError: true });
+      trackSocialUsage(params.skipUsageTracking, true);
       return {
         ok: false,
         error: "unknown - check X before retrying (invalid JSON response from Buffer)",
@@ -414,7 +436,7 @@ export async function sendBufferCreatePost(params: {
     }
 
     if (!res.ok) {
-      void recordUsage({ provider: "buffer", kind: "social", isError: true });
+      trackSocialUsage(params.skipUsageTracking, true);
       const gqlErr = parsed.errors?.[0]?.message;
       return {
         ok: false,
@@ -423,7 +445,7 @@ export async function sendBufferCreatePost(params: {
     }
 
     if (parsed.errors?.length) {
-      void recordUsage({ provider: "buffer", kind: "social", isError: true });
+      trackSocialUsage(params.skipUsageTracking, true);
       const errMsg = parsed.errors
         .map((e) => e.message)
         .filter(Boolean)
@@ -433,11 +455,11 @@ export async function sendBufferCreatePost(params: {
 
     const payload = parsed.data?.createPost;
     if (payload?.post?.id) {
-      void recordUsage({ provider: "buffer", kind: "social" });
+      trackSocialUsage(params.skipUsageTracking, false);
       return { ok: true, xPostId: payload.post.id };
     }
 
-    void recordUsage({ provider: "buffer", kind: "social", isError: true });
+    trackSocialUsage(params.skipUsageTracking, true);
     if (payload?.message) {
       return { ok: false, error: payload.message };
     }
@@ -767,7 +789,12 @@ export async function postArticleToX(
  */
 export async function postRawTextToX(
   text: string,
-  options: { retryDelayMs?: number } = {},
+  options: {
+    retryDelayMs?: number;
+    imageUrl?: string;
+    altText?: string;
+    skipUsageTracking?: boolean;
+  } = {},
 ): Promise<BufferPostResult> {
   if (process.env.ENABLE_X_POSTING !== "true") {
     return {
@@ -808,6 +835,9 @@ export async function postRawTextToX(
       text,
       mode,
       retryDelayMs: options.retryDelayMs,
+      imageUrl: options.imageUrl,
+      altText: options.altText,
+      skipUsageTracking: options.skipUsageTracking ?? true,
     });
 
     if (res.ok && res.xPostId) {
