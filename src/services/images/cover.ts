@@ -3,6 +3,7 @@ import { generatePollinationsCover } from "./pollinations";
 import { generateImagenCover } from "./imagen";
 import { searchPexelsImage } from "./pexels";
 import { processImageToWebp, generateDefaultBrandedCover } from "./process";
+import { reviewGeneratedImage } from "./review";
 import { recordUsage } from "@/services/usage/tracker";
 
 export interface CoverGenerationInput {
@@ -11,6 +12,38 @@ export interface CoverGenerationInput {
   title: string;
   category: string;
   altText: string;
+  summary?: string;
+}
+
+async function reviewAndRetryAiCover(
+  initialBuffer: Buffer,
+  input: CoverGenerationInput,
+  retryGenerate: (revisedPrompt: string) => Promise<Buffer>,
+): Promise<Buffer> {
+  const review = await reviewGeneratedImage(initialBuffer, {
+    title: input.title,
+    category: input.category,
+    summary: input.summary,
+    originalPrompt: input.prompt,
+  });
+
+  if (review.pass || !review.revisedPrompt) {
+    console.log(`✓ [Image Review] Approved (score ${review.score}/10): ${review.reason}`);
+    return initialBuffer;
+  }
+
+  console.warn(
+    `⚠️ [Image Review] Rejected (score ${review.score}/10): ${review.reason}. Retrying with revised prompt...`,
+  );
+  try {
+    const retriedRaw = await retryGenerate(review.revisedPrompt);
+    return await processImageToWebp(retriedRaw);
+  } catch (retryErr: unknown) {
+    console.warn(
+      `⚠️ [Image Review] Retry generation failed (${(retryErr as Error).message}); keeping initial image.`,
+    );
+    return initialBuffer;
+  }
 }
 
 export interface GeneratedCoverResult {
@@ -37,9 +70,18 @@ export async function getCoverImage(
     const rawBuffer = await generateCloudflareCover(input.prompt, {
       title: input.title,
       category: input.category,
+      summary: input.summary,
       enhanceWithAi: true,
     });
-    const webpBuffer = await processImageToWebp(rawBuffer);
+    const initialWebp = await processImageToWebp(rawBuffer);
+    const webpBuffer = await reviewAndRetryAiCover(initialWebp, input, (revisedPrompt) =>
+      generateCloudflareCover(revisedPrompt, {
+        title: input.title,
+        category: input.category,
+        summary: input.summary,
+        enhanceWithAi: false,
+      }),
+    );
     console.log(
       `✓ [Cover] Generated AI cover via Cloudflare flux-1-schnell (${Math.round(webpBuffer.length / 1024)} KB)`,
     );
@@ -60,7 +102,10 @@ export async function getCoverImage(
   // Step 2: Fallback to Pollinations Flux-Dev
   try {
     const rawBuffer = await generatePollinationsCover(input.prompt);
-    const webpBuffer = await processImageToWebp(rawBuffer);
+    const initialWebp = await processImageToWebp(rawBuffer);
+    const webpBuffer = await reviewAndRetryAiCover(initialWebp, input, (revisedPrompt) =>
+      generatePollinationsCover(revisedPrompt),
+    );
     console.log(
       `✓ [Cover] Generated AI cover via Pollinations Flux-Dev (${Math.round(webpBuffer.length / 1024)} KB)`,
     );
@@ -80,7 +125,10 @@ export async function getCoverImage(
   if (process.env.GEMINI_API_KEY) {
     try {
       const rawBuffer = await generateImagenCover(input.prompt);
-      const webpBuffer = await processImageToWebp(rawBuffer);
+      const initialWebp = await processImageToWebp(rawBuffer);
+      const webpBuffer = await reviewAndRetryAiCover(initialWebp, input, (revisedPrompt) =>
+        generateImagenCover(revisedPrompt),
+      );
       console.log(
         `✓ [Cover] Generated AI cover via Google Imagen 3 (${Math.round(webpBuffer.length / 1024)} KB)`,
       );

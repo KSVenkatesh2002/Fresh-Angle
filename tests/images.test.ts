@@ -22,6 +22,14 @@ vi.mock("@/services/images/process", () => ({
   generateDefaultBrandedCover: vi.fn().mockImplementation(async () => Buffer.from("BRANDED_COVER")),
 }));
 
+vi.mock("@/services/images/review", () => ({
+  reviewGeneratedImage: vi.fn().mockResolvedValue({
+    pass: true,
+    score: 9,
+    reason: "Clean editorial image",
+  }),
+}));
+
 vi.mock("@/services/usage/tracker", () => ({
   recordUsage: vi.fn().mockResolvedValue(undefined),
 }));
@@ -30,6 +38,7 @@ import { generateCloudflareCover } from "@/services/images/cloudflare";
 import { generatePollinationsCover } from "@/services/images/pollinations";
 import { generateImagenCover } from "@/services/images/imagen";
 import { searchPexelsImage } from "@/services/images/pexels";
+import { reviewGeneratedImage } from "@/services/images/review";
 
 describe("Resilient Multi-Provider Cover Image Engine", () => {
   beforeEach(() => {
@@ -108,6 +117,32 @@ describe("Resilient Multi-Provider Cover Image Engine", () => {
     expect(result.source).toBe("default");
     expect(result.credit).toBe("Fresh Angle Editorial");
     expect(result.buffer.toString()).toBe("BRANDED_COVER");
+  });
+
+  it("retries with revisedPrompt when Gemini Vision image review rejects the first image", async () => {
+    (generateCloudflareCover as any)
+      .mockResolvedValueOnce(Buffer.from("WEAK_IMAGE"))
+      .mockResolvedValueOnce(Buffer.from("IMPROVED_IMAGE"));
+    (reviewGeneratedImage as any).mockResolvedValueOnce({
+      pass: false,
+      score: 4,
+      reason: "Disconnected floating shapes",
+      revisedPrompt: "Precision optical wafer under warm lab microscope lighting",
+    });
+
+    const result = await getCoverImage({
+      ...sampleInput,
+      summary: "New photonic chip doubles inference throughput using optical waveguides.",
+    });
+
+    expect(result.source).toBe("ai");
+    expect(result.buffer.toString()).toBe("IMPROVED_IMAGE");
+    expect(generateCloudflareCover).toHaveBeenCalledTimes(2);
+    expect(generateCloudflareCover).toHaveBeenNthCalledWith(
+      2,
+      "Precision optical wafer under warm lab microscope lighting",
+      expect.objectContaining({ enhanceWithAi: false }),
+    );
   });
 });
 

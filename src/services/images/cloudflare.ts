@@ -15,14 +15,20 @@ const cfImageResponseSchema = z.object({
 export interface GenerateCoverOptions {
   title?: string;
   category?: string;
+  summary?: string;
   enhanceWithAi?: boolean;
 }
 
 /**
- * Uses Google Gemini (via AiFallbackChain) to expand a raw concept/title into a
+ * Uses Google Gemini (via AiFallbackChain) to expand a raw concept/title/summary into a
  * visually rich, topic-tailored, and art-directed Flux-1 image prompt with complete creative freedom.
  */
-async function generateAiPrompt(rawPrompt: string, title?: string, category?: string): Promise<string> {
+async function generateAiPrompt(
+  rawPrompt: string,
+  title?: string,
+  category?: string,
+  summary?: string,
+): Promise<string> {
   const chain = new AiFallbackChain();
 
   const system = `You are a senior editorial illustrator and art director for The Economist, MIT Technology Review, and Quanta Magazine.
@@ -41,6 +47,7 @@ VISUAL STORYTELLING RULES:
 
   const user = `Article Title: ${title || "Cutting-Edge Tech Perspective"}
 Category: ${category || "Artificial Intelligence"}
+Article Summary / Core Insight: ${summary ? summary.slice(0, 600) : "Not provided"}
 Base Concept: ${rawPrompt}
 
 Optimized Creative Image Prompt:`;
@@ -80,7 +87,7 @@ export async function generateCloudflareCover(
   // Generate an enhanced, topic-specific prompt using AI if enabled (default true)
   if (options.enhanceWithAi !== false) {
     console.log("🎨 [Cloudflare AI] Generating custom topic-specific image prompt with AI...");
-    effectivePrompt = await generateAiPrompt(prompt, options.title, options.category);
+    effectivePrompt = await generateAiPrompt(prompt, options.title, options.category, options.summary);
   }
 
   const sanitizedPrompt = effectivePrompt

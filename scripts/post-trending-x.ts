@@ -93,6 +93,7 @@ Return JSON ONLY: { "tweetBody", "cardHeadline", "keyMetric", "takeaway", "visua
     backdropBuffer = await generateCloudflareCover(data.visualConcept, {
       title: picked.title,
       category: picked.category,
+      summary: articleText.slice(0, 500) || data.takeaway,
       enhanceWithAi: true,
     });
   } catch (err) {

@@ -17,6 +17,7 @@ export async function stepCover(
     title: reviewedPost.title,
     category: reviewedPost.category,
     altText: reviewedPost.imageAlt,
+    summary: reviewedPost.excerpt || reviewedPost.contentMd.slice(0, 600),
   });
 
   console.log(
