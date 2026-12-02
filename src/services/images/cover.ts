@@ -4,6 +4,7 @@ import { generateImagenCover } from "./imagen";
 import { searchPexelsImage } from "./pexels";
 import { processImageToWebp, generateDefaultBrandedCover } from "./process";
 import { reviewGeneratedImage } from "./review";
+import { generateStoryDiagramCover } from "./x-card";
 import { recordUsage } from "@/services/usage/tracker";
 
 export interface CoverGenerationInput {
@@ -13,6 +14,7 @@ export interface CoverGenerationInput {
   category: string;
   altText: string;
   summary?: string;
+  useDiagram?: boolean;
 }
 
 async function reviewAndRetryAiCover(
@@ -65,6 +67,42 @@ export interface GeneratedCoverResult {
 export async function getCoverImage(
   input: CoverGenerationInput,
 ): Promise<GeneratedCoverResult> {
+  // Step 0: Story-first Visual Diagram (when enabled for blog/social)
+  if (input.useDiagram) {
+    try {
+      const diagramBuffer = await generateStoryDiagramCover({
+        title: input.title,
+        category: input.category,
+        summary: input.summary,
+        variant: "blog",
+      });
+      const review = await reviewGeneratedImage(diagramBuffer, {
+        title: input.title,
+        category: input.category,
+        summary: input.summary,
+        originalPrompt: input.title,
+      });
+      if (review.pass) {
+        console.log(
+          `✓ [Cover] Generated verified visual diagram (${Math.round(diagramBuffer.length / 1024)} KB, score ${review.score}/10)`,
+        );
+        return {
+          buffer: diagramBuffer,
+          source: "ai",
+          credit: undefined,
+          alt: input.altText,
+        };
+      }
+      console.warn(
+        `⚠️ [Cover] Visual diagram rejected by review (${review.score}/10): ${review.reason}. Falling back to AI cover...`,
+      );
+    } catch (diagErr: unknown) {
+      console.warn(
+        `⚠️ [Cover] Visual diagram failed (${(diagErr as Error).message}). Falling back to AI cover...`,
+      );
+    }
+  }
+
   // Step 1: Try Cloudflare Workers AI
   try {
     const rawBuffer = await generateCloudflareCover(input.prompt, {

@@ -1,18 +1,23 @@
 import "dotenv/config";
+import fs from "node:fs";
 import { z } from "zod";
 import { fetchTopicCandidates } from "@/services/research/topics";
 import { defaultAiChain } from "@/services/ai/fallback";
 import { computeXWeightedLength, postRawTextToX } from "@/services/notify/buffer";
-import { generateCloudflareCover } from "@/services/images/cloudflare";
-import { generateXInsightCard } from "@/services/images/x-card";
+import { generateVisualInfographicCard } from "@/services/images/x-card";
+import { reviewGeneratedImage } from "@/services/images/review";
 import { getImageStorage } from "@/services/storage/cloudinary";
 
 const xDraftSchema = z.object({
   tweetBody: z.string().min(40).max(255),
-  cardHeadline: z.string().min(15).max(110),
-  keyMetric: z.string().min(5).max(50),
-  takeaway: z.string().min(20).max(135),
-  visualConcept: z.string().min(20).max(240),
+  cardHeadline: z.string().min(12).max(86),
+  beforeTitle: z.string().min(5).max(28),
+  beforePoints: z.array(z.string().min(5).max(52)).min(2).max(3),
+  howLabel: z.string().min(4).max(32),
+  howMetric: z.string().min(4).max(36),
+  afterTitle: z.string().min(5).max(28),
+  afterPoints: z.array(z.string().min(5).max(52)).min(2).max(3),
+  takeaway: z.string().min(15).max(78),
 });
 
 async function fetchArticleSnippet(url: string): Promise<string> {
@@ -52,7 +57,7 @@ async function main(): Promise<void> {
 
   const articleText = await fetchArticleSnippet(picked.url);
 
-  const prompt = `Create a high-signal X (Twitter) post and visual insight card from this tech/AI story.
+  const prompt = `Create a high-signal X (Twitter) post and a Before -> Solution -> After visual diagram from this tech/AI story.
 
 TITLE: ${picked.title}
 SOURCE: ${picked.sourceFeed} (${picked.pubDate || "recent"})
@@ -62,20 +67,24 @@ ARTICLE EXCERPT: ${articleText || picked.title}
 Rules for tweetBody:
 1. Start immediately with the sharpest point, tension, or surprise (NO "A new blog post...", NO throat-clearing).
 2. One clean idea backed by concrete numbers/facts from the excerpt.
-3. Max 235 characters (the URL will be appended separately). No hashtags.
-4. Sound like a sharp engineer/editor, never like generic marketing copy.
+3. Max 235 characters (URL will be appended separately). No hashtags.
 
-Rules for visualConcept:
-- Describe a logical, story-driven editorial scene showing cause-and-effect or contrast (no floating cubes/monoliths, no text).
+Rules for the Before -> Solution -> After diagram fields:
+- Anyone looking ONLY at the diagram must understand the entire story without reading the tweet.
+- Use concrete numbers, mechanisms, and short scannable phrases.
+- beforeTitle (<=28 chars), beforePoints (2-3 bullets, <=52 chars each)
+- howLabel (<=32 chars), howMetric (<=36 chars)
+- afterTitle (<=28 chars), afterPoints (2-3 bullets, <=52 chars each)
+- takeaway (1 punchy sentence <=78 chars)
 
-Return JSON ONLY: { "tweetBody", "cardHeadline", "keyMetric", "takeaway", "visualConcept" }`;
+Return JSON ONLY with keys: tweetBody, cardHeadline, beforeTitle, beforePoints, howLabel, howMetric, afterTitle, afterPoints, takeaway`;
 
   const { data, result } = await defaultAiChain.generateValidatedJson(
     {
-      system: "You are a sharp technical editor writing concise, high-value X posts.",
+      system: "You are a sharp technical editor turning complex AI news into crystal-clear visual diagrams and X posts.",
       prompt,
-      temperature: 0.5,
-      maxTokens: 500,
+      temperature: 0.4,
+      maxTokens: 650,
     },
     xDraftSchema,
   );
@@ -83,33 +92,38 @@ Return JSON ONLY: { "tweetBody", "cardHeadline", "keyMetric", "takeaway", "visua
 
   let fullPost = `${data.tweetBody.trim()}\n\n${picked.url}`;
   if (computeXWeightedLength(fullPost) > 280) {
-    const maxBodyLen = 280 - 25; // "\n\n" + 23-char t.co URL
+    const maxBodyLen = 280 - 25;
     const trimmed = data.tweetBody.trim().slice(0, maxBodyLen - 1).trimEnd();
     fullPost = `${trimmed}…\n\n${picked.url}`;
   }
 
-  let backdropBuffer: Buffer | undefined;
-  try {
-    backdropBuffer = await generateCloudflareCover(data.visualConcept, {
-      title: picked.title,
-      category: picked.category,
-      summary: articleText.slice(0, 500) || data.takeaway,
-      enhanceWithAi: true,
-    });
-  } catch (err) {
-    console.warn(`⚠️ [X Card] AI backdrop skipped, using clean editorial gradient: ${(err as Error).message}`);
-  }
-
-  const cardBuffer = await generateXInsightCard({
+  const cardBuffer = await generateVisualInfographicCard({
     category: picked.category,
     headline: data.cardHeadline,
-    keyMetric: data.keyMetric,
+    beforeTitle: data.beforeTitle,
+    beforePoints: data.beforePoints,
+    howLabel: data.howLabel,
+    howMetric: data.howMetric,
+    afterTitle: data.afterTitle,
+    afterPoints: data.afterPoints,
     takeaway: data.takeaway,
     sourceName: picked.sourceFeed,
-    backdropBuffer,
   });
 
-  const altText = `${data.cardHeadline} — ${data.keyMetric}`;
+  const review = await reviewGeneratedImage(cardBuffer, {
+    title: picked.title,
+    category: picked.category,
+    summary: articleText.slice(0, 500) || data.takeaway,
+    originalPrompt: data.cardHeadline,
+  });
+
+  const altText = `${data.cardHeadline}: ${data.takeaway}`;
+  const outArg = process.argv.find((a) => a.startsWith("--out="));
+  if (outArg) {
+    const outPath = outArg.slice("--out=".length);
+    fs.writeFileSync(outPath, cardBuffer);
+    console.log(`Saved Preview: ${outPath}`);
+  }
   let imageUrl: string | undefined;
   if (shouldPost || process.argv.includes("--upload")) {
     const slug = picked.title
@@ -128,7 +142,12 @@ Return JSON ONLY: { "tweetBody", "cardHeadline", "keyMetric", "takeaway", "visua
   console.log(`Source: ${picked.title} (${picked.sourceFeed})`);
   console.log(`AI: ${provider} / ${model}`);
   console.log(`Weighted Length: ${computeXWeightedLength(fullPost)} / 280`);
-  console.log(`Card Size: ${Math.round(cardBuffer.length / 1024)} KB`);
+  console.log(`Diagram Size: ${Math.round(cardBuffer.length / 1024)} KB`);
+  console.log(`Blind Vision Review: pass=${review.pass}, score=${review.score}/10`);
+  if (review.viewerUnderstanding) {
+    console.log(`Blind Viewer Read: ${review.viewerUnderstanding}`);
+  }
+  console.log(`Review Reason: ${review.reason}`);
   if (imageUrl) console.log(`Image URL: ${imageUrl}`);
   console.log("--- POST TEXT ---");
   console.log(fullPost);
@@ -137,6 +156,10 @@ Return JSON ONLY: { "tweetBody", "cardHeadline", "keyMetric", "takeaway", "visua
   if (!shouldPost) {
     console.log("Dry run complete. Pass --post (with ENABLE_X_POSTING=true) to publish via Buffer.");
     return;
+  }
+
+  if (!review.pass) {
+    throw new Error(`Aborted X post because Blind Vision Review failed: ${review.reason}`);
   }
 
   const res = await postRawTextToX(fullPost, {
