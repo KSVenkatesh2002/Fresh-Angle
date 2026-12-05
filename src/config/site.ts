@@ -46,7 +46,7 @@ export const siteConfig: SiteConfig = {
   tagline: "Cutting-Edge AI & Tech Perspectives, Daily",
   description:
     "Fresh Angle delivers rigorous, unbiased, and deeply researched daily analysis on artificial intelligence, frontier models, machine learning breakthroughs, and technological innovation.",
-  url: process.env.SITE_URL || "https://freshangle.vercel.app",
+  url: process.env.SITE_URL || "https://freshangletech.vercel.app",
   indexNowKey:
     process.env.INDEXNOW_KEY || "c7e2b19f4a8d0e3b5a6c7f8e1d2c3b4a",
   language: "en-US",
@@ -54,17 +54,17 @@ export const siteConfig: SiteConfig = {
   niche: "AI & technology news",
   creator: process.env.CREATOR_NAME
     ? {
-        name: process.env.CREATOR_NAME,
-        url: process.env.CREATOR_URL || "",
-        image: process.env.CREATOR_IMAGE || "/images/creator.png",
-        bio: "Founder, Software Craftsman & Senior Full-Stack Engineer passionate about autonomous systems and next-generation web intelligence.",
-      }
+      name: process.env.CREATOR_NAME,
+      url: process.env.CREATOR_URL || "",
+      image: process.env.CREATOR_IMAGE || "/images/creator.png",
+      bio: "Founder, Software Craftsman & Senior Full-Stack Engineer passionate about autonomous systems and next-generation web intelligence.",
+    }
     : null,
   author: {
     name: "Fresh Angle Editorial Desk",
     role: "Research & Editorial Desk",
     bio: "An editorial research desk synthesizing peer-reviewed papers, engineering announcements, and industry dispatches into concise, factual briefings.",
-    url: "https://freshangle.vercel.app/about",
+    url: "https://freshangletech.vercel.app/about",
   },
   navLinks: [
     { title: "Home", href: "/" },

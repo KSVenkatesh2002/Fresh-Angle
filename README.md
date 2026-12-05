@@ -62,7 +62,7 @@ Validated at runtime fail-fast by Zod in `src/lib/env.ts` with `server-only`:
 | Variable                | Description                         | Example / Notes                                                      |
 | ----------------------- | ----------------------------------- | -------------------------------------------------------------------- |
 | `DATABASE_URL`          | Neon Serverless Postgres pooled URL | `postgresql://user:pass@ep-xyz.aws.neon.tech/neondb?sslmode=require` |
-| `SITE_URL`              | Canonical domain                    | `https://freshangle.vercel.app`                                      |
+| `SITE_URL`              | Canonical domain                    | `https://freshangletech.vercel.app`                                      |
 | `SITE_NAME`             | Publication Name                    | `Fresh Angle`                                                        |
 | `DEFAULT_TIMEZONE`      | Timezone identifier                 | `Asia/Kolkata`                                                       |
 | `GEMINI_API_KEY`        | Google AI Studio Key                | Gemini 2.5 Flash / Flash Lite                                        |

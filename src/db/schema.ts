@@ -143,12 +143,15 @@ export const posts = pgTable(
       onDelete: "set null",
     }),
     coverImageUrl: text("cover_image_url"),
+    xImageUrl: text("x_image_url"),
     coverAlt: text("cover_alt").notNull().default(""),
     coverCredit: text("cover_credit"),
     coverSource: text("cover_source")
       .$type<"ai" | "pexels" | "default">()
       .notNull()
       .default("default"),
+    coverReviewStatus: text("cover_review_status"),
+    coverReviewScores: jsonb("cover_review_scores"),
     readingTimeMin: integer("reading_time_min").notNull().default(1),
     wordCount: integer("word_count").notNull().default(0),
     seoScore: integer("seo_score").notNull().default(0),

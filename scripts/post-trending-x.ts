@@ -4,20 +4,11 @@ import { z } from "zod";
 import { fetchTopicCandidates } from "@/services/research/topics";
 import { defaultAiChain } from "@/services/ai/fallback";
 import { computeXWeightedLength, postRawTextToX } from "@/services/notify/buffer";
-import { generateVisualInfographicCard } from "@/services/images/x-card";
-import { reviewGeneratedImage } from "@/services/images/review";
+import { getCoverImage } from "@/services/images/cover";
 import { getImageStorage } from "@/services/storage/cloudinary";
 
 const xDraftSchema = z.object({
   tweetBody: z.string().min(40).max(255),
-  cardHeadline: z.string().min(12).max(86),
-  beforeTitle: z.string().min(5).max(28),
-  beforePoints: z.array(z.string().min(5).max(52)).min(2).max(3),
-  howLabel: z.string().min(4).max(32),
-  howMetric: z.string().min(4).max(36),
-  afterTitle: z.string().min(5).max(28),
-  afterPoints: z.array(z.string().min(5).max(52)).min(2).max(3),
-  takeaway: z.string().min(15).max(78),
 });
 
 async function fetchArticleSnippet(url: string): Promise<string> {
@@ -57,7 +48,7 @@ async function main(): Promise<void> {
 
   const articleText = await fetchArticleSnippet(picked.url);
 
-  const prompt = `Create a high-signal X (Twitter) post and a Before -> Solution -> After visual diagram from this tech/AI story.
+  const prompt = `Create a high-signal X (Twitter) post from this tech/AI story.
 
 TITLE: ${picked.title}
 SOURCE: ${picked.sourceFeed} (${picked.pubDate || "recent"})
@@ -69,22 +60,14 @@ Rules for tweetBody:
 2. One clean idea backed by concrete numbers/facts from the excerpt.
 3. Max 235 characters (URL will be appended separately). No hashtags.
 
-Rules for the Before -> Solution -> After diagram fields:
-- Anyone looking ONLY at the diagram must understand the entire story without reading the tweet.
-- Use concrete numbers, mechanisms, and short scannable phrases.
-- beforeTitle (<=28 chars), beforePoints (2-3 bullets, <=52 chars each)
-- howLabel (<=32 chars), howMetric (<=36 chars)
-- afterTitle (<=28 chars), afterPoints (2-3 bullets, <=52 chars each)
-- takeaway (1 punchy sentence <=78 chars)
-
-Return JSON ONLY with keys: tweetBody, cardHeadline, beforeTitle, beforePoints, howLabel, howMetric, afterTitle, afterPoints, takeaway`;
+Return JSON ONLY with key: { "tweetBody": "..." }`;
 
   const { data, result } = await defaultAiChain.generateValidatedJson(
     {
-      system: "You are a sharp technical editor turning complex AI news into crystal-clear visual diagrams and X posts.",
+      system: "You are a sharp technical editor writing concise, high-value X posts.",
       prompt,
       temperature: 0.4,
-      maxTokens: 650,
+      maxTokens: 350,
     },
     xDraftSchema,
   );
@@ -97,33 +80,26 @@ Return JSON ONLY with keys: tweetBody, cardHeadline, beforeTitle, beforePoints, 
     fullPost = `${trimmed}…\n\n${picked.url}`;
   }
 
-  const cardBuffer = await generateVisualInfographicCard({
-    category: picked.category,
-    headline: data.cardHeadline,
-    beforeTitle: data.beforeTitle,
-    beforePoints: data.beforePoints,
-    howLabel: data.howLabel,
-    howMetric: data.howMetric,
-    afterTitle: data.afterTitle,
-    afterPoints: data.afterPoints,
-    takeaway: data.takeaway,
-    sourceName: picked.sourceFeed,
-  });
-
-  const review = await reviewGeneratedImage(cardBuffer, {
+  const cover = await getCoverImage({
+    prompt: picked.title,
+    keyword: picked.category || "Technology",
     title: picked.title,
     category: picked.category,
-    summary: articleText.slice(0, 500) || data.takeaway,
-    originalPrompt: data.cardHeadline,
+    altText: picked.title,
+    summary: articleText.slice(0, 1200) || picked.title,
+    useDiagram: false,
   });
 
-  const altText = `${data.cardHeadline}: ${data.takeaway}`;
+  const xBuffer = cover.xBuffer ?? cover.buffer;
+  const altText = cover.alt;
+
   const outArg = process.argv.find((a) => a.startsWith("--out="));
   if (outArg) {
     const outPath = outArg.slice("--out=".length);
-    fs.writeFileSync(outPath, cardBuffer);
+    fs.writeFileSync(outPath, xBuffer);
     console.log(`Saved Preview: ${outPath}`);
   }
+
   let imageUrl: string | undefined;
   if (shouldPost || process.argv.includes("--upload")) {
     const slug = picked.title
@@ -131,9 +107,11 @@ Return JSON ONLY with keys: tweetBody, cardHeadline, beforeTitle, beforePoints, 
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "")
       .slice(0, 48);
-    const uploaded = await getImageStorage().put(cardBuffer, {
+    const uploaded = await getImageStorage().put(xBuffer, {
       slug: `x-${slug}`,
       altText,
+      width: 1200,
+      height: 675,
     });
     imageUrl = uploaded.publicUrl;
   }
@@ -142,12 +120,8 @@ Return JSON ONLY with keys: tweetBody, cardHeadline, beforeTitle, beforePoints, 
   console.log(`Source: ${picked.title} (${picked.sourceFeed})`);
   console.log(`AI: ${provider} / ${model}`);
   console.log(`Weighted Length: ${computeXWeightedLength(fullPost)} / 280`);
-  console.log(`Diagram Size: ${Math.round(cardBuffer.length / 1024)} KB`);
-  console.log(`Blind Vision Review: pass=${review.pass}, score=${review.score}/10`);
-  if (review.viewerUnderstanding) {
-    console.log(`Blind Viewer Read: ${review.viewerUnderstanding}`);
-  }
-  console.log(`Review Reason: ${review.reason}`);
+  console.log(`Cover Source: ${cover.source} (${Math.round(xBuffer.length / 1024)} KB)`);
+  console.log(`Alt Text (coreIdea): ${altText}`);
   if (imageUrl) console.log(`Image URL: ${imageUrl}`);
   console.log("--- POST TEXT ---");
   console.log(fullPost);
@@ -156,10 +130,6 @@ Return JSON ONLY with keys: tweetBody, cardHeadline, beforeTitle, beforePoints, 
   if (!shouldPost) {
     console.log("Dry run complete. Pass --post (with ENABLE_X_POSTING=true) to publish via Buffer.");
     return;
-  }
-
-  if (!review.pass) {
-    throw new Error(`Aborted X post because Blind Vision Review failed: ${review.reason}`);
   }
 
   const res = await postRawTextToX(fullPost, {

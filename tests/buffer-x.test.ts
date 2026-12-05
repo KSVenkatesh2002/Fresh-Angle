@@ -92,7 +92,7 @@ describe("Phase 2: Buffer X (Twitter) Auto-Posting", () => {
 
   it("enforces <= 280 weighted chars counting any https URL as 23 chars", () => {
     const longUrl =
-      "https://freshangle.vercel.app/blog/extremely-long-slug-that-would-exceed-280-if-counted-raw-for-distributed-systems-and-quantization";
+      "https://freshangletech.vercel.app/blog/extremely-long-slug-that-would-exceed-280-if-counted-raw-for-distributed-systems-and-quantization";
     const text = formatXPostText({
       title:
         "Distributed Inference Optimization And Quantization Across Multi-Node Clusters: Full Architecture Guide And Empirical Latency Analysis For Engineering Teams",

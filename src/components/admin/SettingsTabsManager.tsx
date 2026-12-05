@@ -137,11 +137,10 @@ export function SettingsTabsManager({
                 setActiveTab(tab.key);
                 setStatusMsg(null);
               }}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                isActive
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${isActive
                   ? "bg-primary text-primary-foreground shadow-sm"
                   : "text-foreground-muted hover:text-foreground hover:bg-surface-muted"
-              }`}
+                }`}
             >
               <Icon className={`w-4 h-4 ${isActive ? "text-primary-foreground" : "text-primary"}`} />
               <span>{tab.label}</span>
@@ -153,11 +152,10 @@ export function SettingsTabsManager({
       {/* Global Status Message */}
       {statusMsg && (
         <div
-          className={`p-4 rounded-xl border text-xs flex items-center gap-2 ${
-            statusMsg.type === "success"
+          className={`p-4 rounded-xl border text-xs flex items-center gap-2 ${statusMsg.type === "success"
               ? "bg-surface border-success/40 text-success"
               : "bg-surface border-danger/40 text-danger"
-          }`}
+            }`}
         >
           {statusMsg.type === "success" ? (
             <Check className="w-4 h-4 shrink-0" />
@@ -208,15 +206,13 @@ export function SettingsTabsManager({
               <button
                 type="button"
                 onClick={() => handleToggle("showDeveloperFooter")}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                  displaySettings.showDeveloperFooter ? "bg-primary" : "bg-border"
-                }`}
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${displaySettings.showDeveloperFooter ? "bg-primary" : "bg-border"
+                  }`}
                 aria-label="Toggle developer profile in footer"
               >
                 <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out ${
-                    displaySettings.showDeveloperFooter ? "translate-x-5" : "translate-x-0"
-                  }`}
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out ${displaySettings.showDeveloperFooter ? "translate-x-5" : "translate-x-0"
+                    }`}
                 />
               </button>
             </div>
@@ -237,15 +233,13 @@ export function SettingsTabsManager({
               <button
                 type="button"
                 onClick={() => handleToggle("showDeveloperPostCard")}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                  displaySettings.showDeveloperPostCard ? "bg-primary" : "bg-border"
-                }`}
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${displaySettings.showDeveloperPostCard ? "bg-primary" : "bg-border"
+                  }`}
                 aria-label="Toggle developer profile on blog post page"
               >
                 <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out ${
-                    displaySettings.showDeveloperPostCard ? "translate-x-5" : "translate-x-0"
-                  }`}
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out ${displaySettings.showDeveloperPostCard ? "translate-x-5" : "translate-x-0"
+                    }`}
                 />
               </button>
             </div>
@@ -266,15 +260,13 @@ export function SettingsTabsManager({
               <button
                 type="button"
                 onClick={() => handleToggle("showDeveloperAboutPage")}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                  displaySettings.showDeveloperAboutPage ? "bg-primary" : "bg-border"
-                }`}
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${displaySettings.showDeveloperAboutPage ? "bg-primary" : "bg-border"
+                  }`}
                 aria-label="Toggle developer profile on about page"
               >
                 <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out ${
-                    displaySettings.showDeveloperAboutPage ? "translate-x-5" : "translate-x-0"
-                  }`}
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out ${displaySettings.showDeveloperAboutPage ? "translate-x-5" : "translate-x-0"
+                    }`}
                 />
               </button>
             </div>
@@ -295,15 +287,13 @@ export function SettingsTabsManager({
               <button
                 type="button"
                 onClick={() => handleToggle("showPrimarySources")}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                  displaySettings.showPrimarySources ? "bg-primary" : "bg-border"
-                }`}
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${displaySettings.showPrimarySources ? "bg-primary" : "bg-border"
+                  }`}
                 aria-label="Toggle primary research sources"
               >
                 <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out ${
-                    displaySettings.showPrimarySources ? "translate-x-5" : "translate-x-0"
-                  }`}
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out ${displaySettings.showPrimarySources ? "translate-x-5" : "translate-x-0"
+                    }`}
                 />
               </button>
             </div>
@@ -324,15 +314,13 @@ export function SettingsTabsManager({
               <button
                 type="button"
                 onClick={() => handleToggle("showEditorialAuthor")}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                  displaySettings.showEditorialAuthor ? "bg-primary" : "bg-border"
-                }`}
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${displaySettings.showEditorialAuthor ? "bg-primary" : "bg-border"
+                  }`}
                 aria-label="Toggle editorial author attribution"
               >
                 <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out ${
-                    displaySettings.showEditorialAuthor ? "translate-x-5" : "translate-x-0"
-                  }`}
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out ${displaySettings.showEditorialAuthor ? "translate-x-5" : "translate-x-0"
+                    }`}
                 />
               </button>
             </div>
@@ -361,7 +349,7 @@ export function SettingsTabsManager({
                 Blog Article Share Bar:
               </span>
               <ShareButtons
-                url="https://freshangle.blog/blog/next-gen-reasoning-models"
+                url="https://freshangletech.blog/blog/next-gen-reasoning-models"
                 title="Next-Gen AI Reasoning Systems: Benchmark Architecture Analysis"
                 displaySettings={displaySettings}
               />
@@ -403,15 +391,13 @@ export function SettingsTabsManager({
               <button
                 type="button"
                 onClick={() => handleToggle("showShareButtons")}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                  displaySettings.showShareButtons ? "bg-primary" : "bg-border"
-                }`}
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${displaySettings.showShareButtons ? "bg-primary" : "bg-border"
+                  }`}
                 aria-label="Toggle master share buttons"
               >
                 <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out ${
-                    displaySettings.showShareButtons ? "translate-x-5" : "translate-x-0"
-                  }`}
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out ${displaySettings.showShareButtons ? "translate-x-5" : "translate-x-0"
+                    }`}
                 />
               </button>
             </div>
@@ -433,15 +419,13 @@ export function SettingsTabsManager({
                 <button
                   type="button"
                   onClick={() => handleToggle("showTelegramJoin")}
-                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                    displaySettings.showTelegramJoin ? "bg-primary" : "bg-border"
-                  }`}
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${displaySettings.showTelegramJoin ? "bg-primary" : "bg-border"
+                    }`}
                   aria-label="Toggle Telegram join button"
                 >
                   <span
-                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out ${
-                      displaySettings.showTelegramJoin ? "translate-x-5" : "translate-x-0"
-                    }`}
+                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out ${displaySettings.showTelegramJoin ? "translate-x-5" : "translate-x-0"
+                      }`}
                   />
                 </button>
               </div>
@@ -494,15 +478,13 @@ export function SettingsTabsManager({
                       type="button"
                       onClick={() => handleToggle(channel.key)}
                       disabled={!displaySettings.showShareButtons}
-                      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none disabled:opacity-40 ${
-                        displaySettings[channel.key] ? "bg-primary" : "bg-border"
-                      }`}
+                      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none disabled:opacity-40 ${displaySettings[channel.key] ? "bg-primary" : "bg-border"
+                        }`}
                       aria-label={`Toggle ${channel.name}`}
                     >
                       <span
-                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out ${
-                          displaySettings[channel.key] ? "translate-x-4" : "translate-x-0"
-                        }`}
+                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out ${displaySettings[channel.key] ? "translate-x-4" : "translate-x-0"
+                          }`}
                       />
                     </button>
                   </div>

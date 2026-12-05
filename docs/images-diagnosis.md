@@ -48,14 +48,14 @@
 | **Related Posts** | [`src/components/blog/RelatedPosts.tsx:34-35`](file:///home/dialedin/project/vercel/Fresh%20Angle/src/components/blog/RelatedPosts.tsx#L34-L35) | Renders Next `<Image src={'/api/images/' + post.coverImageId} />`. |
 | **Pipeline Step (Save)** | [`src/services/pipeline/steps/save.ts:26-36, 62`](file:///home/dialedin/project/vercel/Fresh%20Angle/src/services/pipeline/steps/save.ts#L26-L36) | Saves image buffer into DB via `dbImageStorage.saveImage` and links `coverImageId`. |
 | **Cover Generators** | [`src/services/images/cover.ts:31-70`](file:///home/dialedin/project/vercel/Fresh%20Angle/src/services/images/cover.ts#L31-L70) | Generates via Cloudflare AI (Flux-1) or Pexels, converted to WebP via Sharp. |
-| **Next Config** | [`next.config.ts:7-19`](file:///home/dialedin/project/vercel/Fresh%20Angle/next.config.ts#L7-L19) | Configures `images.remotePatterns` (`images.pexels.com`, `freshangle.vercel.app`). |
+| **Next Config** | [`next.config.ts:7-19`](file:///home/dialedin/project/vercel/Fresh%20Angle/next.config.ts#L7-L19) | Configures `images.remotePatterns` (`images.pexels.com`, `freshangletech.vercel.app`). |
 | **Old R2 References** | [`src/lib/env.ts:23`](file:///home/dialedin/project/vercel/Fresh%20Angle/src/lib/env.ts#L23) | `IMAGE_STORAGE: z.enum(["db", "r2"])` (to be removed). |
 
 ---
 
 ## 3. How Images Are Currently Served & Database Wakeups
 
-### Live Request Inspection (`curl -sI https://freshangle.vercel.app/api/images/8cea26eb-937a-4776-a4bb-1af5acab6b26`)
+### Live Request Inspection (`curl -sI https://freshangletech.vercel.app/api/images/8cea26eb-937a-4776-a4bb-1af5acab6b26`)
 ```http
 HTTP/2 200 
 cache-control: public, max-age=31536000, immutable

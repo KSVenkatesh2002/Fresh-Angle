@@ -75,8 +75,8 @@ export function parseRssFeedItems(
         typeof item.description === "string"
           ? item.description
           : typeof item.summary === "string"
-          ? item.summary
-          : item.content?.["#text"] || "";
+            ? item.summary
+            : item.content?.["#text"] || "";
       // Strip HTML tags from snippet
       const cleanSnippet = rawSnippet.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 500);
 
@@ -150,7 +150,7 @@ export async function fetchTopicCandidates(): Promise<TopicCandidate[]> {
         feed.url,
         {
           headers: {
-            "User-Agent": "FreshAngleBot/1.0 (+https://freshangle.vercel.app)",
+            "User-Agent": "FreshAngleBot/1.0 (+https://freshangletech.vercel.app)",
             Accept: "application/rss+xml, application/xml, text/xml",
           },
           timeoutMs: PIPELINE_CONFIG.limits.httpTimeoutMs,

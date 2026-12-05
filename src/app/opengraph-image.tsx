@@ -99,7 +99,7 @@ export default async function Image(): Promise<ImageResponse> {
         }}
       >
         <span style={{ fontSize: "18px", color: "#64748b" }}>
-          freshangle.vercel.app
+          freshangletech.vercel.app
         </span>
         <span style={{ fontSize: "16px", color: "#3b82f6", fontWeight: 600 }}>
           Read Daily Briefings →

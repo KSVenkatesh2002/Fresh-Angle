@@ -63,7 +63,7 @@ export async function generateXInsightCard(input: XInsightCardInput): Promise<Bu
   const headlineLines = wrapText(input.headline, 34, 3);
   const takeawayLines = wrapText(input.takeaway, 62, 2);
   const metric = input.keyMetric?.trim().slice(0, 48);
-  const source = input.sourceName?.trim().slice(0, 36) || "freshangle.vercel.app";
+  const source = input.sourceName?.trim().slice(0, 36) || "freshangletech.vercel.app";
 
   const hasBackdrop = Boolean(input.backdropBuffer);
   const headlineStartY = metric ? 245 : 245;
@@ -112,14 +112,13 @@ export async function generateXInsightCard(input: XInsightCardInput): Promise<Bu
     <!-- Brand mark -->
     <text x="1128" y="81" text-anchor="end" font-family="Inter, DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#e2e8f0">Fresh Angle</text>
 
-    ${
-      metric
-        ? `
+    ${metric
+      ? `
     <!-- Key Metric Pill -->
     <rect x="72" y="152" width="${Math.min(1056, Math.max(240, metric.length * 13 + 44))}" height="42" rx="8" fill="#06b6d4" fill-opacity="0.15" stroke="#22d3ee" stroke-opacity="0.45" />
     <text x="92" y="179" font-family="Inter, DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#67e8f9">${escapeXml(metric)}</text>
     `
-        : ""
+      : ""
     }
 
     <!-- Main Headline -->
@@ -203,7 +202,7 @@ export async function generateVisualInfographicCard(
   const footerBoxY = isBlog ? 526 : 568;
   const footerTextY = isBlog ? 555 : 597;
   const footerMetaY = isBlog ? 604 : 646;
-  const brandHandle = isBlog ? "freshangle.vercel.app" : "@FreshAngleTech";
+  const brandHandle = isBlog ? "freshangletech.vercel.app" : "@FreshAngleTech";
 
   const category = input.category.trim().toUpperCase().slice(0, 26) || "AI BREAKDOWN";
   const headlineLines = wrapText(input.headline, 44, 2);

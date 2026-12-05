@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "freshangle.vercel.app",
+        hostname: "freshangletech.vercel.app",
       },
       {
         protocol: "https",

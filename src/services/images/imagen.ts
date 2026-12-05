@@ -1,5 +1,6 @@
 import { fetchWithRetry } from "@/lib/utils/http";
 import { PIPELINE_CONFIG } from "@/config/pipeline";
+import { buildStyledMetaphorPrompt } from "./metaphor";
 
 interface ImagenPredictResponse {
   predictions?: Array<{
@@ -16,17 +17,19 @@ interface ImagenPredictResponse {
 /**
  * Generates an editorial cover image using Google Imagen 3 via existing GEMINI_API_KEY.
  */
-export async function generateImagenCover(prompt: string): Promise<Buffer> {
+export async function generateImagenCover(
+  prompt: string,
+  palette?: string[],
+  isFullBriefPrompt?: boolean,
+): Promise<Buffer> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY is not configured for Imagen 3 fallback");
   }
 
-  const sanitizedPrompt = prompt
-    .replace(/(with\s+)?(text|words?|letters?|title|headline|writing|logo|watermark)[^,]*/gi, "")
-    .trim();
-
-  const finalPrompt = `${sanitizedPrompt}, cinematic lighting, high resolution, award-winning photography or digital illustration, strictly no text, no words, no letters, no watermark, no logos`;
+  const finalPrompt = isFullBriefPrompt
+    ? prompt.trim()
+    : buildStyledMetaphorPrompt(prompt, palette);
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${apiKey}`;
 

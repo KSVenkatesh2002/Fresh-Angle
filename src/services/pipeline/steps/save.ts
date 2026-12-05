@@ -38,10 +38,11 @@ export async function stepSave(params: SavePostParams): Promise<Post> {
 
   let coverImageId: string | null = null;
   let coverImageUrl: string | null = null;
+  let xImageUrl: string | null = null;
   let autoPublishStatus = params.autoPublish;
   let imageFallbackDetail: string | null = null;
 
-  // 1. Upload cover image directly to Cloudinary via ImageStorage (never writes bytea to DB)
+  // 1. Upload cover image (and optional X 1200x675 variant) directly to Cloudinary
   try {
     const storage = getImageStorage();
     const uploadResult = await storage.put(params.cover.buffer, {
@@ -52,6 +53,16 @@ export async function stepSave(params: SavePostParams): Promise<Post> {
     });
 
     coverImageUrl = uploadResult.publicUrl;
+
+    if (params.cover.xBuffer) {
+      const xUpload = await storage.put(params.cover.xBuffer, {
+        slug: `${params.post.slug}-x`,
+        altText: params.cover.alt,
+        width: 1200,
+        height: 675,
+      });
+      xImageUrl = xUpload.publicUrl;
+    }
 
     const db = getDb();
     const [inserted] = await db
@@ -185,9 +196,12 @@ export async function stepSave(params: SavePostParams): Promise<Post> {
       holdDetail,
       coverImageId,
       coverImageUrl,
+      xImageUrl,
       coverAlt: params.cover.alt,
       coverCredit: params.cover.credit,
       coverSource: params.cover.source,
+      coverReviewStatus: params.cover.reviewStatus ?? params.cover.status ?? null,
+      coverReviewScores: params.cover.scores ?? null,
       readingTimeMin,
       aiProvider: params.aiProvider,
       aiModel: params.aiModel,

@@ -58,7 +58,7 @@ export class OpenRouterProvider implements AiProvider {
             "Content-Type": "application/json",
             Authorization: `Bearer ${apiKey}`,
             "HTTP-Referer":
-              process.env.SITE_URL || "https://freshangle.vercel.app",
+              process.env.SITE_URL || "https://freshangletech.vercel.app",
             "X-Title": process.env.SITE_NAME || "Fresh Angle",
           },
           body: JSON.stringify({

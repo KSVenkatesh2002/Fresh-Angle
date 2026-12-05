@@ -5,7 +5,7 @@ import { z } from "zod";
 
 const envSchema = z.object({
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
-  SITE_URL: z.string().url().default("https://freshangle.vercel.app"),
+  SITE_URL: z.string().url().default("https://freshangletech.vercel.app"),
   SITE_NAME: z.string().default("Fresh Angle"),
   DEFAULT_TIMEZONE: z.string().default("Asia/Kolkata"),
 
@@ -89,7 +89,7 @@ export function getEnv(): Env {
     if (!parseResult.success) {
       return {
         DATABASE_URL: process.env.DATABASE_URL || "postgres://dummy:dummy@localhost:5432/dummy",
-        SITE_URL: process.env.SITE_URL || "https://freshangle.vercel.app",
+        SITE_URL: process.env.SITE_URL || "https://freshangletech.vercel.app",
         SITE_NAME: process.env.SITE_NAME || "Fresh Angle",
         DEFAULT_TIMEZONE: process.env.DEFAULT_TIMEZONE || "Asia/Kolkata",
         GEMINI_API_KEY: process.env.GEMINI_API_KEY || "dummy-gemini-key",

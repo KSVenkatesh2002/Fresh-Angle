@@ -7,14 +7,14 @@ import { PIPELINE_CONFIG } from "@/config/pipeline";
  */
 export async function processImageToWebp(
   input: Buffer | Uint8Array,
+  targetWidth: number = PIPELINE_CONFIG.limits.coverWidth,
+  targetHeight: number = PIPELINE_CONFIG.limits.coverHeight,
 ): Promise<Buffer> {
-  const targetWidth = PIPELINE_CONFIG.limits.coverWidth;
-  const targetHeight = PIPELINE_CONFIG.limits.coverHeight;
   const maxSizeBytes = PIPELINE_CONFIG.limits.maxCoverSizeBytes;
 
   const sharpInstance = sharp(input).resize(targetWidth, targetHeight, {
     fit: "cover",
-    position: "center",
+    position: "centre",
   });
 
   let quality = 82;
@@ -26,12 +26,25 @@ export async function processImageToWebp(
   while (outputBuffer.length > maxSizeBytes && quality > 45) {
     quality -= 8;
     outputBuffer = await sharp(input)
-      .resize(targetWidth, targetHeight, { fit: "cover", position: "center" })
+      .resize(targetWidth, targetHeight, { fit: "cover", position: "centre" })
       .webp({ quality, effort: 4 })
       .toBuffer();
   }
 
   return outputBuffer;
+}
+
+/**
+ * Produces both 1200x630 (blog) and 1200x675 (X) WebP variants from a single 16:9 image.
+ */
+export async function processBlogAndXImages(
+  input: Buffer | Uint8Array,
+): Promise<{ blogBuffer: Buffer; xBuffer: Buffer }> {
+  const [blogBuffer, xBuffer] = await Promise.all([
+    processImageToWebp(input, 1200, 630),
+    processImageToWebp(input, 1200, 675),
+  ]);
+  return { blogBuffer, xBuffer };
 }
 
 /**

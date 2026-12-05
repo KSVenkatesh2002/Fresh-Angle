@@ -126,7 +126,10 @@ export async function stepPublishAndNotify(
   });
 
   // 3. Dispatch X Auto-Post via Buffer (non-blocking, published & non-test only)
-  await postArticleToX(params.post.id);
+  await postArticleToX(params.post.id, {
+    imageUrl: params.post.xImageUrl ?? undefined,
+    altText: params.post.coverAlt || params.post.title,
+  });
 
   console.log(
     "🎉 [Pipeline Complete] Daily post workflow finished successfully!",

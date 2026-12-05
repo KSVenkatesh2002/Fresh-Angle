@@ -100,7 +100,7 @@ describe("Cloudinary Image Storage & URL Helpers", () => {
       const directUrl = "https://res.cloudinary.com/dx3ly69cz/image.webp";
       const res = getAbsoluteCoverImageUrl(
         { coverImageUrl: directUrl },
-        "https://freshangle.vercel.app",
+        "https://freshangletech.vercel.app",
       );
       expect(res).toBe(directUrl);
     });
@@ -108,9 +108,9 @@ describe("Cloudinary Image Storage & URL Helpers", () => {
     it("prepends base site URL for relative paths", () => {
       const res = getAbsoluteCoverImageUrl(
         { coverImageId: "uuid-456" },
-        "https://freshangle.vercel.app",
+        "https://freshangletech.vercel.app",
       );
-      expect(res).toBe("https://freshangle.vercel.app/api/images/uuid-456");
+      expect(res).toBe("https://freshangletech.vercel.app/api/images/uuid-456");
     });
   });
 

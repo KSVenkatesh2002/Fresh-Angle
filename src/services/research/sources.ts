@@ -163,7 +163,7 @@ export async function extractArxivPaperContent(
       const htmlRes = await fetchWithRetry(
         htmlUrl,
         {
-          headers: { "User-Agent": "FreshAngleBot/1.0 (+https://freshangle.vercel.app)" },
+          headers: { "User-Agent": "FreshAngleBot/1.0 (+https://freshangletech.vercel.app)" },
           timeoutMs: 8000,
         },
         { retries: 0, backoffMs: 500 },

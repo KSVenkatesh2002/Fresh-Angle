@@ -33,7 +33,7 @@ jobs:
       - name: Run Daily Post Pipeline
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          SITE_URL: ${{ secrets.SITE_URL || 'https://freshangle.vercel.app' }}
+          SITE_URL: ${{ secrets.SITE_URL || 'https://freshangletech.vercel.app' }}
           SITE_NAME: ${{ secrets.SITE_NAME || 'Fresh Angle' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ secrets.GEMINI_MODEL || 'gemini-2.5-flash' }}

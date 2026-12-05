@@ -483,7 +483,13 @@ export async function sendBufferCreatePost(params: {
  */
 export async function postArticleToX(
   postId: string,
-  options: { force?: boolean; confirm?: boolean; retryDelayMs?: number } = {},
+  options: {
+    force?: boolean;
+    confirm?: boolean;
+    retryDelayMs?: number;
+    imageUrl?: string;
+    altText?: string;
+  } = {},
 ): Promise<BufferPostResult> {
   try {
     const db = getDb();
@@ -499,6 +505,8 @@ export async function postArticleToX(
         origin: posts.origin,
         xPostStatus: posts.xPostStatus,
         xPostId: posts.xPostId,
+        xImageUrl: posts.xImageUrl,
+        coverAlt: posts.coverAlt,
       })
       .from(posts)
       .where(eq(posts.id, postId))
@@ -720,12 +728,18 @@ export async function postArticleToX(
       variantSeed: post.id,
     });
 
+    const resolvedImageUrl = options.imageUrl ?? post.xImageUrl ?? undefined;
+    const resolvedAltText = options.altText || post.coverAlt || post.title;
+
     const callResult = await sendBufferCreatePost({
       apiKey,
       channelId,
       text: tweetText,
       mode,
       retryDelayMs: options.retryDelayMs,
+      ...(resolvedImageUrl
+        ? { imageUrl: resolvedImageUrl, altText: resolvedAltText }
+        : {}),
     });
 
     if (callResult.ok && callResult.xPostId) {
