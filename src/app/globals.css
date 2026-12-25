@@ -64,3 +64,64 @@
   outline: 2px solid hsl(var(--ring));
   outline-offset: 2px;
 }
+
+/* Gemini-style AI generation shimmer & sparkle animations */
+@keyframes gemini-shimmer-sweep {
+  0% {
+    transform: translateX(-100%) skewX(-12deg);
+  }
+  100% {
+    transform: translateX(200%) skewX(-12deg);
+  }
+}
+
+@keyframes gemini-aurora-drift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+    opacity: 0.75;
+  }
+  50% {
+    background-position: 100% 50%;
+    opacity: 1;
+  }
+}
+
+@keyframes gemini-sparkle-pulse {
+  0%,
+  100% {
+    transform: scale(0.92) rotate(0deg);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.12) rotate(12deg);
+    opacity: 1;
+  }
+}
+
+.gemini-loader-canvas {
+  background: linear-gradient(
+    135deg,
+    hsl(var(--surface-muted)) 0%,
+    hsl(var(--primary) / 0.14) 35%,
+    hsl(var(--accent) / 0.18) 65%,
+    hsl(var(--surface-muted)) 100%
+  );
+  background-size: 240% 240%;
+  animation: gemini-aurora-drift 4s ease-in-out infinite;
+}
+
+.gemini-shimmer-beam {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    hsl(var(--primary) / 0.16) 45%,
+    hsl(var(--accent) / 0.24) 55%,
+    transparent 100%
+  );
+  animation: gemini-shimmer-sweep 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.gemini-sparkle-icon {
+  animation: gemini-sparkle-pulse 2.2s ease-in-out infinite;
+}
