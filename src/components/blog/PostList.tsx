@@ -1,10 +1,10 @@
 import React from "react";
-import { PostWithRelations } from "@/db/queries/posts";
+import { PostListItem } from "@/db/queries/posts";
 import { PostCard } from "./PostCard";
 import { Newspaper } from "lucide-react";
 
 interface PostListProps {
-  posts: PostWithRelations[];
+  posts: PostListItem[];
   emptyMessage?: string;
 }
 

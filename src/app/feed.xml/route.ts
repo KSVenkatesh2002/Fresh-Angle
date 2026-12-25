@@ -4,7 +4,7 @@ import { getDb } from "@/db/client";
 import { posts } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 604800; // 7 days (revalidated on publish)
 
 export async function GET(): Promise<Response> {
   let itemsXml = "";
@@ -15,8 +15,18 @@ export async function GET(): Promise<Response> {
       where: eq(posts.status, "published"),
       orderBy: [desc(posts.publishedAt)],
       limit: 25,
+      columns: {
+        slug: true,
+        title: true,
+        excerpt: true,
+        publishedAt: true,
+      },
       with: {
-        category: true,
+        category: {
+          columns: {
+            name: true,
+          },
+        },
       },
     });
 

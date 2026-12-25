@@ -99,6 +99,26 @@ export async function runSchedulerTick(): Promise<{
     const dueScheduledPosts = await db.query.posts.findMany({
       where: and(eq(posts.status, "scheduled"), lte(posts.scheduledFor, now)),
       limit: 5,
+      columns: {
+        id: true,
+        slug: true,
+      },
+      with: {
+        category: {
+          columns: {
+            slug: true,
+          },
+        },
+        tags: {
+          with: {
+            tag: {
+              columns: {
+                slug: true,
+              },
+            },
+          },
+        },
+      },
     });
 
     let publishedCount = 0;
@@ -114,6 +134,33 @@ export async function runSchedulerTick(): Promise<{
           updatedAt: now,
         })
         .where(eq(posts.id, post.id));
+
+      // Revalidate Next.js cache over HTTP (tick.ts runs in GitHub Actions)
+      const cronSecret = process.env.CRON_SECRET;
+      if (cronSecret) {
+        const { siteConfig } = await import("@/config/site");
+        await fetch(`${siteConfig.url}/api/revalidate`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${cronSecret}`,
+          },
+          body: JSON.stringify({
+            slug: post.slug,
+            categorySlug: post.category?.slug,
+            tagSlugs: post.tags.map((t) => t.tag.slug).filter(Boolean),
+          }),
+        }).catch((err) => {
+          console.warn(
+            `⚠️ [Tick] Cache revalidation request failed for ${post.slug}:`,
+            (err as Error).message,
+          );
+        });
+      } else {
+        console.warn(
+          `⚠️ [Tick] CRON_SECRET not set; cache revalidation skipped for scheduled post ${post.slug}.`,
+        );
+      }
 
       // Trigger IndexNow ping first so X posting never delays status or indexing
       await pingIndexNow([`/blog/${post.slug}`]).catch(() => {});

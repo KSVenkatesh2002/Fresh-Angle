@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
   getDisplaySettings,
@@ -41,6 +42,7 @@ export async function POST(req: Request): Promise<NextResponse> {
     const parsed = updateSchema.parse(body);
 
     const updated = await saveDisplaySettings(parsed);
+    revalidatePath("/", "layout");
 
     await recordAuditLog({
       action: "UPDATE_DISPLAY_SETTINGS",

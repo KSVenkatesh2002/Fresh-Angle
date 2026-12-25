@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Sparkles, ArrowRight, Rss, Layers } from "lucide-react";
 import { siteConfig } from "@/config/site";
 
-export const revalidate = 3600; // 1 hour ISR
+export const revalidate = 604800; // 7 days ISR (revalidated on publish)
 
 export default async function HomePage(): Promise<React.JSX.Element> {
   let initialPosts: Awaited<ReturnType<typeof getPublishedPosts>>["posts"] = [];

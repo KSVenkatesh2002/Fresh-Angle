@@ -9,7 +9,7 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { constructPageMetadata } from "@/lib/seo/metadata";
 import { siteConfig } from "@/config/site";
 
-export const revalidate = 3600;
+export const revalidate = 604800;
 export const dynamicParams = true;
 
 export async function generateMetadata({

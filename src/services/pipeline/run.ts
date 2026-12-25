@@ -176,6 +176,7 @@ export async function runDailyPipeline(options: RunDailyPipelineOptions = {}): P
     await stepPublishAndNotify({
       post: savedPost,
       categoryName: reviewResult.post.category,
+      tags: reviewResult.post.tags,
       provider: reviewResult.provider,
       model: reviewResult.model,
       triggerSource: options.isTest ? "test" : triggerSource,

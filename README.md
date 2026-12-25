@@ -108,6 +108,8 @@ npm install
 
 Copy `.env.example` to `.env.local` and populate the required API keys.
 
+> **Neon Egress Note:** For `.env.local`, use a **separate Neon dev branch** (not the production `DATABASE_URL`) so local dev/builds don't burn through the production database's monthly transfer quota.
+
 ### 3. Generate Schema & Run Seed
 
 ```bash

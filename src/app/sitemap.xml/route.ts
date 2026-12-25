@@ -3,9 +3,8 @@ import { siteConfig } from "@/config/site";
 import { getDb } from "@/db/client";
 import { posts, categories, tags } from "@/db/schema";
 import { eq } from "drizzle-orm";
-import { getAbsoluteCoverImageUrl } from "@/lib/images/helpers";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 604800; // 7 days (revalidated on publish)
 
 export async function GET(): Promise<Response> {
   const db = getDb();
@@ -15,7 +14,6 @@ export async function GET(): Promise<Response> {
     lastmod: string;
     changefreq: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
     priority: number;
-    image?: string;
   }
 
   const nowIso = new Date().toISOString();
@@ -43,8 +41,6 @@ export async function GET(): Promise<Response> {
         slug: posts.slug,
         updatedAt: posts.updatedAt,
         publishedAt: posts.publishedAt,
-        coverImageId: posts.coverImageId,
-        coverImageUrl: posts.coverImageUrl,
       })
       .from(posts)
       .where(eq(posts.status, "published"));
@@ -54,12 +50,6 @@ export async function GET(): Promise<Response> {
       lastmod: (p.updatedAt || p.publishedAt || new Date()).toISOString(),
       changefreq: "weekly",
       priority: 0.8,
-      image: (p.coverImageUrl || p.coverImageId)
-        ? getAbsoluteCoverImageUrl(
-            { coverImageUrl: p.coverImageUrl, coverImageId: p.coverImageId },
-            siteConfig.url,
-          )
-        : undefined,
     }));
   } catch (err) {
     console.warn(`[sitemap] Could not fetch posts: ${(err as Error).message}`);
@@ -99,21 +89,18 @@ export async function GET(): Promise<Response> {
 
   const xmlUrls = allEntries
     .map((e) => {
-      const imageNode = e.image
-        ? `\n    <image:image>\n      <image:loc>${e.image}</image:loc>\n    </image:image>`
-        : "";
       return `  <url>
     <loc>${e.url}</loc>
     <lastmod>${e.lastmod}</lastmod>
     <changefreq>${e.changefreq}</changefreq>
-    <priority>${e.priority.toFixed(1)}</priority>${imageNode}
+    <priority>${e.priority.toFixed(1)}</priority>
   </url>`;
     })
     .join("\n");
 
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${xmlUrls}
 </urlset>`;
 

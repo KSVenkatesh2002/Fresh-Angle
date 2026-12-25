@@ -2,7 +2,11 @@ import { sql, eq, and, desc, asc } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { posts, categories } from "@/db/schema";
 
-import { PostWithRelations, PaginatedPostsResult } from "./posts-types";
+import {
+  PostListItem,
+  PaginatedPostsResult,
+  POST_LIST_OMIT_COLUMNS,
+} from "./posts-types";
 
 export interface SearchPostsOptions {
   query?: string;
@@ -78,6 +82,7 @@ export async function advancedSearchPosts(
     orderBy: orderByClause,
     limit,
     offset,
+    columns: POST_LIST_OMIT_COLUMNS,
     with: {
       category: true,
       tags: { with: { tag: true } },
@@ -85,7 +90,7 @@ export async function advancedSearchPosts(
     },
   });
 
-  const formatted: PostWithRelations[] = items.map((p) => ({
+  const formatted: PostListItem[] = items.map((p) => ({
     ...p,
     category: p.category,
     tags: p.tags.map((t) => t.tag),
@@ -127,7 +132,7 @@ export async function getSearchSuggestions(
 export async function searchPosts(
   query: string,
   limit = 20,
-): Promise<PostWithRelations[]> {
+): Promise<PostListItem[]> {
   const result = await advancedSearchPosts({ query, limit });
   return result.posts;
 }

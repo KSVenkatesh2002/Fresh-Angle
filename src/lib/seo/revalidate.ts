@@ -26,12 +26,14 @@ export function revalidatePublicSitePaths(targets: RevalidateTargets = {}): void
   }
   if (targets.categorySlug) {
     revalidatePath(`/category/${targets.categorySlug}`, "page");
+    revalidatePath(`/category/${targets.categorySlug}/page/[n]`, "page");
     revalidatePath(`/feed/category/${targets.categorySlug}`);
   }
   if (Array.isArray(targets.tagSlugs)) {
     for (const tagSlug of targets.tagSlugs) {
       if (tagSlug) {
         revalidatePath(`/tag/${tagSlug}`, "page");
+        revalidatePath(`/tag/${tagSlug}/page/[n]`, "page");
       }
     }
   }
