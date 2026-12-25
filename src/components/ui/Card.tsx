@@ -12,8 +12,8 @@ export function Card({
 }: CardProps): React.JSX.Element {
   return (
     <div
-      className={`bg-surface border border-border text-foreground rounded-xl overflow-hidden transition-all duration-200 ${
-        hoverEffect ? "hover:shadow-md hover:border-primary/50" : "shadow-sm"
+      className={`bg-surface border border-border text-foreground rounded-xl overflow-hidden transition-all duration-150 ${
+        hoverEffect ? "hover:border-foreground/40 hover:shadow-sm" : ""
       } ${className}`}
       {...props}
     >

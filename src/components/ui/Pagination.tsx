@@ -86,14 +86,14 @@ export function Pagination({
       {currentPage > 1 ? (
         <Link
           href={getPageUrl(currentPage - 1)}
-          className="px-3 py-1.5 text-sm font-medium rounded-lg border border-border bg-surface text-foreground hover:bg-surface-muted transition-colors"
+          className="px-3.5 py-1.5 text-sm font-medium rounded-full border border-border bg-surface text-foreground hover:border-foreground hover:bg-surface-muted transition-colors"
           aria-label="Go to previous page"
         >
           Previous
         </Link>
       ) : (
         <span
-          className="px-3 py-1.5 text-sm font-medium rounded-lg border border-border bg-surface-muted text-foreground-muted opacity-50 cursor-not-allowed"
+          className="px-3.5 py-1.5 text-sm font-medium rounded-full border border-border bg-surface-muted text-foreground-muted opacity-50 cursor-not-allowed"
           aria-disabled="true"
         >
           Previous
@@ -106,7 +106,7 @@ export function Pagination({
           <Link
             key={p}
             href={getPageUrl(p)}
-            className={`min-w-9 h-9 flex items-center justify-center px-3 text-sm font-medium rounded-lg transition-colors ${
+            className={`min-w-9 h-9 flex items-center justify-center px-3 text-sm font-medium rounded-full transition-colors ${
               isCurrent
                 ? "bg-primary text-primary-foreground font-semibold shadow-sm"
                 : "bg-surface border border-border text-foreground hover:bg-surface-muted"
@@ -121,14 +121,14 @@ export function Pagination({
       {currentPage < totalPages ? (
         <Link
           href={getPageUrl(currentPage + 1)}
-          className="px-3 py-1.5 text-sm font-medium rounded-lg border border-border bg-surface text-foreground hover:bg-surface-muted transition-colors"
+          className="px-3.5 py-1.5 text-sm font-medium rounded-full border border-border bg-surface text-foreground hover:border-foreground hover:bg-surface-muted transition-colors"
           aria-label="Go to next page"
         >
           Next
         </Link>
       ) : (
         <span
-          className="px-3 py-1.5 text-sm font-medium rounded-lg border border-border bg-surface-muted text-foreground-muted opacity-50 cursor-not-allowed"
+          className="px-3.5 py-1.5 text-sm font-medium rounded-full border border-border bg-surface-muted text-foreground-muted opacity-50 cursor-not-allowed"
           aria-disabled="true"
         >
           Next

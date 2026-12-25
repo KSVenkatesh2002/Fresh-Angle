@@ -28,10 +28,13 @@ const config: Config = {
         sm: "calc(var(--radius) - 4px)",
         md: "calc(var(--radius) - 2px)",
         lg: "var(--radius)",
+        xl: "calc(var(--radius) + 4px)",
         full: "9999px",
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        serif: ["var(--font-serif)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
       },
     },
   },

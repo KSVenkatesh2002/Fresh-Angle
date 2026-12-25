@@ -42,7 +42,7 @@ export function ThemeToggle(): React.JSX.Element {
       <button
         type="button"
         aria-label="Toggle theme"
-        className="w-9 h-9 rounded-lg border border-border bg-surface text-foreground-muted flex items-center justify-center opacity-70"
+        className="w-9 h-9 rounded-full border border-border bg-surface text-foreground-muted flex items-center justify-center opacity-70"
       >
         <span className="w-4 h-4" />
       </button>
@@ -54,7 +54,7 @@ export function ThemeToggle(): React.JSX.Element {
       type="button"
       onClick={toggleTheme}
       aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-      className="w-9 h-9 rounded-lg border border-border bg-surface hover:bg-surface-muted text-foreground flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+      className="w-9 h-9 rounded-full border border-border bg-surface hover:border-foreground hover:bg-surface-muted text-foreground flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
     >
       {theme === "dark" ? (
         <Sun className="w-4 h-4 text-warning" aria-hidden="true" />

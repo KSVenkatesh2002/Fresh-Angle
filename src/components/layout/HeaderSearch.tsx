@@ -24,7 +24,7 @@ export function HeaderSearch(): React.JSX.Element {
       type="button"
       onClick={() => router.push("/search")}
       aria-label="Search articles (Cmd+K)"
-      className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-surface-muted text-foreground-muted hover:text-foreground text-xs font-medium transition-colors"
+      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-border bg-surface hover:border-foreground hover:bg-surface-muted text-foreground-muted hover:text-foreground text-xs font-medium transition-colors"
     >
       <Search className="w-3.5 h-3.5" />
       <span className="hidden sm:inline">Search</span>

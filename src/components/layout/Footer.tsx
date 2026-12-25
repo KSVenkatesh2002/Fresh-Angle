@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { siteConfig } from "@/config/site";
 import { Container } from "./Container";
-import { Sparkles, ExternalLink, Send } from "lucide-react";
+import { ExternalLink, Send } from "lucide-react";
 import { getDisplaySettings } from "@/services/settings/display";
 
 export async function Footer(): Promise<React.JSX.Element> {
@@ -18,19 +18,21 @@ export async function Footer(): Promise<React.JSX.Element> {
     displaySettings.telegramChannelUrl?.trim() || "https://t.me/freshangle_blog";
 
   return (
-    <footer className="w-full border-t border-border bg-surface-muted/50 mt-20 transition-colors">
+    <footer className="w-full border-t-2 border-foreground bg-surface-muted/40 mt-20 transition-colors">
       <Container>
-        <div className="py-12 md:py-16 grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div className="py-12 md:py-16 grid grid-cols-1 md:grid-cols-4 gap-10">
           {/* Brand & Creator Profile */}
-          <div className="md:col-span-2 space-y-4">
+          <div className="md:col-span-2 space-y-5">
             <Link
               href="/"
-              className="flex items-center gap-2 font-bold text-lg text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+              className="inline-flex items-center gap-3 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
             >
-              <div className="w-7 h-7 rounded bg-primary flex items-center justify-center text-primary-foreground">
-                <Sparkles className="w-3.5 h-3.5" />
+              <div className="w-7 h-7 rounded-md bg-foreground text-background flex items-center justify-center font-serif font-bold text-xs tracking-tighter">
+                FA
               </div>
-              <span>{siteConfig.name}</span>
+              <span className="font-serif text-xl font-semibold tracking-tight">
+                {siteConfig.name}
+              </span>
             </Link>
             <p className="text-sm text-foreground-muted leading-relaxed max-w-md">
               {siteConfig.description}
@@ -43,11 +45,11 @@ export async function Footer(): Promise<React.JSX.Element> {
                   href={telegramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-transparent hover:bg-foreground hover:text-background text-foreground border border-foreground font-mono text-[11px] uppercase tracking-wider font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <Send className="w-3.5 h-3.5" />
+                  <Send className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Join Telegram Channel</span>
-                  <ExternalLink className="w-3 h-3 opacity-70" />
+                  <ExternalLink className="w-3 h-3 opacity-70" aria-hidden="true" />
                 </a>
               </div>
             )}

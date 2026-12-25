@@ -218,50 +218,51 @@ export default async function BlogPostPage({
           {/* Main Article Content */}
           <article className="w-full xl:max-w-4xl min-w-0">
           {/* Header metadata */}
-          <header className="space-y-4 mb-8">
-            <div className="flex flex-wrap items-center gap-2">
+          <header className="space-y-5 mb-8 pb-6 border-b border-border">
+            <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.1em]">
               {!isPublished && (
                 <Badge variant="warning" className="uppercase tracking-wider">
                   {post.status === "draft" ? "Draft Preview" : post.status}
                 </Badge>
               )}
               {post.category && (
-                <Link href={`/category/${post.category.slug}`}>
-                  <Badge variant="primary" className="cursor-pointer">
-                    {post.category.name}
-                  </Badge>
+                <Link
+                  href={`/category/${post.category.slug}`}
+                  className="text-primary font-semibold hover:underline underline-offset-4"
+                >
+                  {post.category.name}
                 </Link>
               )}
-              <span className="text-xs text-foreground-muted">•</span>
+              <span className="text-border">|</span>
               <time
                 dateTime={
                   displayDate
                     ? new Date(displayDate).toISOString()
                     : undefined
                 }
-                className="text-xs text-foreground-muted flex items-center gap-1"
+                className="text-foreground-muted flex items-center gap-1.5"
               >
-                <Calendar className="w-3.5 h-3.5" />
+                <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>
                   {isPublished && post.publishedAt
                     ? `Published ${formatDate(post.publishedAt)}`
                     : `Created ${formatDate(displayDate)}`}
                 </span>
               </time>
-              <span className="text-xs text-foreground-muted">•</span>
-              <span className="text-xs text-foreground-muted flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5" />
+              <span className="text-border">|</span>
+              <span className="text-foreground-muted flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{post.readingTimeMin} min read</span>
               </span>
             </div>
 
             {/* Exactly ONE single H1 on the page */}
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-foreground leading-[1.18]">
+            <h1 className="font-serif text-3xl sm:text-5xl font-medium tracking-[-0.02em] text-foreground leading-[1.1] [text-wrap:balance]">
               {post.title}
             </h1>
 
             {/* Excerpt Lead */}
-            <p className="text-lg sm:text-xl text-foreground-muted leading-relaxed font-normal">
+            <p className="text-lg sm:text-xl text-foreground-muted leading-relaxed font-normal max-w-3xl">
               {post.excerpt}
             </p>
 

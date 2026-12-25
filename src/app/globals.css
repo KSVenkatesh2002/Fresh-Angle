@@ -4,36 +4,36 @@
 
 @layer base {
   :root {
-    --background: 210 20% 98%;
+    --background: 45 20% 96%;
     --surface: 0 0% 100%;
-    --surface-muted: 210 25% 95%;
-    --foreground: 222 47% 11%;
-    --foreground-muted: 215 16% 47%;
-    --border: 214 32% 91%;
-    --primary: 221 83% 53%;
-    --primary-foreground: 210 40% 98%;
-    --accent: 262 83% 58%;
-    --success: 142 76% 36%;
-    --warning: 38 92% 50%;
-    --danger: 0 84% 60%;
-    --ring: 221 83% 53%;
-    --radius: 0.75rem;
+    --surface-muted: 42 15% 91%;
+    --foreground: 215 35% 11%;
+    --foreground-muted: 215 14% 42%;
+    --border: 215 18% 82%;
+    --primary: 212 53% 24%;
+    --primary-foreground: 45 20% 98%;
+    --accent: 32 95% 37%;
+    --success: 152 58% 29%;
+    --warning: 32 95% 37%;
+    --danger: 0 72% 46%;
+    --ring: 32 95% 37%;
+    --radius: 0.625rem;
   }
 
   .dark {
-    --background: 222 47% 6%;
-    --surface: 222 47% 10%;
-    --surface-muted: 217 33% 17%;
-    --foreground: 210 40% 98%;
-    --foreground-muted: 215 20% 65%;
-    --border: 217 33% 20%;
-    --primary: 217 91% 60%;
-    --primary-foreground: 222 47% 11%;
-    --accent: 263 70% 66%;
-    --success: 142 71% 45%;
-    --warning: 38 92% 50%;
-    --danger: 0 72% 51%;
-    --ring: 217 91% 60%;
+    --background: 214 30% 6%;
+    --surface: 214 25% 10%;
+    --surface-muted: 214 22% 15%;
+    --foreground: 45 20% 95%;
+    --foreground-muted: 214 14% 64%;
+    --border: 214 20% 21%;
+    --primary: 38 92% 54%;
+    --primary-foreground: 214 30% 6%;
+    --accent: 205 85% 62%;
+    --success: 152 52% 48%;
+    --warning: 38 92% 54%;
+    --danger: 0 76% 60%;
+    --ring: 38 92% 54%;
   }
 
   * {
@@ -51,6 +51,54 @@
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Editorial typography & architectural Bauhaus helpers */
+.font-editorial {
+  font-family: var(--font-serif), system-ui, sans-serif;
+}
+
+.hard-shadow {
+  box-shadow: 4px 4px 0px 0px hsl(var(--foreground));
+}
+
+.hard-shadow-sm {
+  box-shadow: 3px 3px 0px 0px hsl(var(--foreground));
+}
+
+.hard-shadow-accent {
+  box-shadow: 4px 4px 0px 0px hsl(var(--accent));
+}
+
+@keyframes editorial-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.editorial-enter {
+  animation: editorial-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .editorial-enter {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 

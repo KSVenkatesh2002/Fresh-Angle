@@ -16,14 +16,17 @@ export function Button({
   ...props
 }: ButtonProps): React.JSX.Element {
   const baseStyles =
-    "inline-flex items-center justify-center font-medium rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none cursor-pointer";
+    "inline-flex items-center justify-center font-semibold rounded-full tracking-tight transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none cursor-pointer active:translate-x-[1px] active:translate-y-[1px]";
 
   const variants = {
-    primary: "bg-primary text-primary-foreground hover:opacity-90 shadow-sm",
-    secondary: "bg-surface-muted text-foreground hover:bg-border",
-    outline: "border border-border text-foreground hover:bg-surface-muted",
+    primary:
+      "bg-foreground text-background border border-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary shadow-none",
+    secondary:
+      "bg-surface-muted text-foreground border border-border hover:border-foreground",
+    outline:
+      "border border-foreground bg-surface text-foreground hover:bg-foreground hover:text-background",
     ghost: "text-foreground hover:bg-surface-muted",
-    danger: "bg-danger text-primary-foreground hover:opacity-90",
+    danger: "bg-danger text-primary-foreground border border-danger hover:opacity-90",
   };
 
   const sizes = {
