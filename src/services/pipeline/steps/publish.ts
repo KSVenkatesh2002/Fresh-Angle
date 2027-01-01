@@ -11,6 +11,7 @@ import { Post } from "@/db/schema";
 export interface PublishParams {
   post: Post;
   categoryName: string;
+  tags?: string[];
   provider: string;
   model: string;
   triggerSource?: string;
@@ -91,6 +92,9 @@ export async function stepPublishAndNotify(
           body: JSON.stringify({
             slug: params.post.slug,
             categorySlug: slugify(params.categoryName),
+            tagSlugs: Array.isArray(params.tags)
+              ? params.tags.map((t) => slugify(t)).filter(Boolean)
+              : undefined,
           }),
           timeoutMs: 10000,
         },

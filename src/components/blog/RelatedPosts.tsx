@@ -1,13 +1,13 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { PostWithRelations } from "@/db/queries/posts";
+import { PostListItem } from "@/db/queries/posts";
 import { formatDate } from "@/lib/utils/dates";
 import { getCoverImageUrl } from "@/lib/images/helpers";
 import { Sparkles } from "lucide-react";
 
 interface RelatedPostsProps {
-  posts: PostWithRelations[];
+  posts: PostListItem[];
 }
 
 export function RelatedPosts({

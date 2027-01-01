@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { PostWithRelations } from "@/db/queries/posts";
+import { PostListItem } from "@/db/queries/posts";
 import { formatDate } from "@/lib/utils/dates";
 import { getCoverImageUrl } from "@/lib/images/helpers";
 import { Card } from "@/components/ui/Card";
@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Clock, Calendar } from "lucide-react";
 
 interface PostCardProps {
-  post: PostWithRelations;
+  post: PostListItem;
   featured?: boolean;
 }
 

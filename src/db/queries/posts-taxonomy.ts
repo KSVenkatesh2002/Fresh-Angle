@@ -1,8 +1,11 @@
-import { eq, desc, and, count, sql } from "drizzle-orm";
+import { eq, desc, and, count, sql, inArray } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { posts, categories, tags, postTags, Category, Tag } from "@/db/schema";
 import { siteConfig } from "@/config/site";
-import { PaginatedPostsResult } from "./posts-types";
+import {
+  PaginatedPostsResult,
+  POST_LIST_OMIT_COLUMNS,
+} from "./posts-types";
 
 export async function getPostsByCategory(
   categorySlug: string,
@@ -37,6 +40,7 @@ export async function getPostsByCategory(
     orderBy: [desc(posts.publishedAt)],
     limit,
     offset,
+    columns: POST_LIST_OMIT_COLUMNS,
     with: {
       category: true,
       tags: { with: { tag: true } },
@@ -85,9 +89,24 @@ export async function getPostsByTag(
     return { posts: [], total: 0, page, limit, totalPages: 1, tag };
   }
 
+  const whereClause = and(
+    eq(posts.status, "published"),
+    inArray(posts.id, postIds),
+  );
+
+  const [totalCount] = await db
+    .select({ val: count() })
+    .from(posts)
+    .where(whereClause);
+
+  const total = totalCount?.val ?? 0;
+
   const items = await db.query.posts.findMany({
-    where: eq(posts.status, "published"),
+    where: whereClause,
     orderBy: [desc(posts.publishedAt)],
+    limit,
+    offset,
+    columns: POST_LIST_OMIT_COLUMNS,
     with: {
       category: true,
       tags: { with: { tag: true } },
@@ -95,21 +114,17 @@ export async function getPostsByTag(
     },
   });
 
-  const matchingPosts = items
-    .filter((p) => postIds.includes(p.id))
-    .slice(offset, offset + limit);
-
   return {
-    posts: matchingPosts.map((p) => ({
+    posts: items.map((p) => ({
       ...p,
       category: p.category,
       tags: p.tags.map((t) => t.tag),
       sources: p.sources,
     })),
-    total: postIds.length,
+    total,
     page,
     limit,
-    totalPages: Math.ceil(postIds.length / limit) || 1,
+    totalPages: Math.ceil(total / limit) || 1,
     tag,
   };
 }
@@ -141,6 +156,7 @@ export async function getPostsByArchive(
     orderBy: [desc(posts.publishedAt)],
     limit,
     offset,
+    columns: POST_LIST_OMIT_COLUMNS,
     with: {
       category: true,
       tags: { with: { tag: true } },

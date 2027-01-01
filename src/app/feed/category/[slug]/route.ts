@@ -4,7 +4,7 @@ import { getDb } from "@/db/client";
 import { posts, categories } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 604800; // 7 days (revalidated on publish)
 
 export async function GET(
   _request: NextRequest,
@@ -18,6 +18,10 @@ export async function GET(
     const db = getDb();
     const category = await db.query.categories.findFirst({
       where: eq(categories.slug, slug),
+      columns: {
+        id: true,
+        name: true,
+      },
     });
 
     if (!category) {
@@ -31,8 +35,11 @@ export async function GET(
         and(eq(p.status, "published"), eq(p.categoryId, category.id)),
       orderBy: [desc(posts.publishedAt)],
       limit: 25,
-      with: {
-        category: true,
+      columns: {
+        slug: true,
+        title: true,
+        excerpt: true,
+        publishedAt: true,
       },
     });
 

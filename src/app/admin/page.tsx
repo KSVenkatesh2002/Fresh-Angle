@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { getAdminPosts, getPublishedPosts } from "@/db/queries/posts";
+import { getAdminPosts } from "@/db/queries/posts";
 import { getRecentRuns } from "@/db/queries/runs";
 import { Badge } from "@/components/ui/Badge";
 import { formatDate } from "@/lib/utils/dates";
@@ -19,8 +19,8 @@ import {
 } from "lucide-react";
 
 import { getDb } from "@/db/client";
-import { automationSettings, postSlots } from "@/db/schema";
-import { eq, and, gte, asc } from "drizzle-orm";
+import { automationSettings, posts, postSlots } from "@/db/schema";
+import { eq, and, gte, asc, count } from "drizzle-orm";
 import { ensureUpcomingSlots } from "@/services/scheduling/slots";
 import { formatDualTime } from "@/lib/utils/time";
 
@@ -38,11 +38,14 @@ export default async function AdminDashboardPage(): Promise<React.JSX.Element> {
   try {
     await ensureUpcomingSlots().catch(() => {});
 
-    const [recentRunsRes, allPostsRes, pubPostsRes, settingsRes, nextSlotsRes] =
+    const [recentRunsRes, allPostsRes, pubCountRes, settingsRes, nextSlotsRes] =
       await Promise.allSettled([
         getRecentRuns(10),
         getAdminPosts({ page: 1, limit: 15 }),
-        getPublishedPosts({ page: 1, limit: 1 }),
+        db
+          .select({ val: count() })
+          .from(posts)
+          .where(eq(posts.status, "published")),
         db.select().from(automationSettings).limit(1),
         db.query.postSlots.findMany({
           where: and(
@@ -68,10 +71,10 @@ export default async function AdminDashboardPage(): Promise<React.JSX.Element> {
       dbError = dbError ?? formatDbUnavailableMessage(allPostsRes.reason);
     }
 
-    if (pubPostsRes.status === "fulfilled") {
-      publishedTotal = pubPostsRes.value.total;
+    if (pubCountRes.status === "fulfilled") {
+      publishedTotal = pubCountRes.value[0]?.val ?? 0;
     } else {
-      dbError = dbError ?? formatDbUnavailableMessage(pubPostsRes.reason);
+      dbError = dbError ?? formatDbUnavailableMessage(pubCountRes.reason);
     }
 
     if (settingsRes.status === "fulfilled") {

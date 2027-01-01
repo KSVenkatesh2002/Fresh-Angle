@@ -1,7 +1,9 @@
 import React from "react";
 import type { Metadata } from "next";
 import { getOrphanPosts } from "@/db/queries/links";
-import { getPublishedPosts } from "@/db/queries/posts";
+import { getDb } from "@/db/client";
+import { posts } from "@/db/schema";
+import { count, eq } from "drizzle-orm";
 import { SeoPanel } from "@/components/admin/SeoPanel";
 import { AdminDbUnavailableBanner } from "@/components/admin/AdminDbUnavailableBanner";
 import { formatDbUnavailableMessage } from "@/lib/db/errors";
@@ -19,12 +21,16 @@ export default async function AdminSeoPage(): Promise<React.JSX.Element> {
   let dbError: string | null = null;
 
   try {
-    const [orphansRes, publishedRes] = await Promise.all([
+    const db = getDb();
+    const [orphansRes, countRes] = await Promise.all([
       getOrphanPosts(),
-      getPublishedPosts({ page: 1, limit: 1 }),
+      db
+        .select({ val: count() })
+        .from(posts)
+        .where(eq(posts.status, "published")),
     ]);
     orphanPosts = orphansRes;
-    total = publishedRes.total;
+    total = countRes[0]?.val ?? 0;
   } catch (err) {
     dbError = formatDbUnavailableMessage(err);
   }

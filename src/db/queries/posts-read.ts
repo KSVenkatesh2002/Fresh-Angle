@@ -1,8 +1,14 @@
+import { cache } from "react";
 import { eq, desc, and, count, ne, sql } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { posts } from "@/db/schema";
 import { siteConfig } from "@/config/site";
-import { PostWithRelations, PaginatedPostsResult } from "./posts-types";
+import {
+  PostListItem,
+  PostWithRelations,
+  PaginatedPostsResult,
+  POST_LIST_OMIT_COLUMNS,
+} from "./posts-types";
 
 export async function getPublishedPosts(params: {
   page?: number;
@@ -24,6 +30,7 @@ export async function getPublishedPosts(params: {
     orderBy: [desc(sql`COALESCE(${posts.publishedAt}, ${posts.createdAt})`)],
     limit,
     offset,
+    columns: POST_LIST_OMIT_COLUMNS,
     with: {
       category: true,
       tags: { with: { tag: true } },
@@ -61,6 +68,7 @@ export async function getAdminPosts(params: {
     orderBy: [desc(posts.createdAt)],
     limit,
     offset,
+    columns: POST_LIST_OMIT_COLUMNS,
     with: {
       category: true,
       tags: { with: { tag: true } },
@@ -82,33 +90,33 @@ export async function getAdminPosts(params: {
   };
 }
 
-export async function getPostBySlug(
-  slug: string,
-): Promise<PostWithRelations | null> {
-  const db = getDb();
-  const post = await db.query.posts.findFirst({
-    where: eq(posts.slug, slug),
-    with: {
-      category: true,
-      tags: { with: { tag: true } },
-      sources: true,
-    },
-  });
+export const getPostBySlug = cache(
+  async (slug: string): Promise<PostWithRelations | null> => {
+    const db = getDb();
+    const post = await db.query.posts.findFirst({
+      where: eq(posts.slug, slug),
+      with: {
+        category: true,
+        tags: { with: { tag: true } },
+        sources: true,
+      },
+    });
 
-  if (!post) return null;
-  return {
-    ...post,
-    category: post.category,
-    tags: post.tags.map((t) => t.tag),
-    sources: post.sources,
-  };
-}
+    if (!post) return null;
+    return {
+      ...post,
+      category: post.category,
+      tags: post.tags.map((t) => t.tag),
+      sources: post.sources,
+    };
+  },
+);
 
 export async function getRelatedPosts(
   postId: string,
   categoryId: string | null,
   limit = 3,
-): Promise<PostWithRelations[]> {
+): Promise<PostListItem[]> {
   const db = getDb();
   const items = await db.query.posts.findMany({
     where: and(
@@ -118,6 +126,7 @@ export async function getRelatedPosts(
     ),
     orderBy: [desc(posts.publishedAt)],
     limit,
+    columns: POST_LIST_OMIT_COLUMNS,
     with: {
       category: true,
       tags: { with: { tag: true } },

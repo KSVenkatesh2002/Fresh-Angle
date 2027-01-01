@@ -11,7 +11,6 @@ import { eq } from "drizzle-orm";
 import {
   getPostBySlug,
   getRelatedPosts,
-  getAllPostSlugs,
 } from "@/db/queries/posts";
 import { extractTableOfContents } from "@/lib/markdown/toc";
 import { MarkdownRenderer } from "@/lib/markdown/render";
@@ -39,16 +38,11 @@ import {
   UserCheck,
 } from "lucide-react";
 
-export const revalidate = 3600;
+export const revalidate = 604800;
 export const dynamicParams = true;
 
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
-  try {
-    const slugs = await getAllPostSlugs();
-    return slugs.map((slug) => ({ slug }));
-  } catch {
-    return [];
-  }
+  return [];
 }
 
 export async function generateMetadata({

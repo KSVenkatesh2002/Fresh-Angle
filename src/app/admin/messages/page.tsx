@@ -31,7 +31,14 @@ export default async function AdminMessagesPage(): Promise<React.JSX.Element> {
       db.query.postFeedback.findMany({
         orderBy: [desc(postFeedback.createdAt)],
         limit: 30,
-        with: { post: true },
+        with: {
+          post: {
+            columns: {
+              slug: true,
+              title: true,
+            },
+          },
+        },
       }),
     ]);
   } catch (err) {

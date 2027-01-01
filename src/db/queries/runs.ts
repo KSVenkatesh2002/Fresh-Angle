@@ -10,7 +10,13 @@ export async function getRecentRuns(
     orderBy: [desc(pipelineRuns.startedAt)],
     limit,
     with: {
-      post: true,
+      post: {
+        columns: {
+          id: true,
+          slug: true,
+          title: true,
+        },
+      },
     },
   });
 }
